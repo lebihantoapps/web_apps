@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0b0f19',
+                        cardbg: '#111827',
+                        cardborder: '#1f2937',
+                        brandblue: '#3b82f6',
+                        brandorange: '#f97316'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            min-height: 100vh;
+            background-color: #0b0f19 !important;
+            overflow-x: hidden !important;
+        }
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+        #pantalla-login-admin,
+        #sidebar-admin,
+        #contenedor-principal-admin {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+            float: none !important;
+        }
+        #contenedor-principal-admin {
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            align-self: stretch !important;
+        }
+        #contenedor-principal-admin > header {
+            margin-top: 0 !important;
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-slate-100 font-sans antialiased min-h-screen w-full overflow-x-hidden flex items-stretch">
+        <div id="pantalla-login-admin" class="min-h-screen w-full flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-cardborder rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-brandblue/20 text-brandblue flex items-center justify-center mx-auto text-xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h1 class="text-xl font-bold text-slate-100">Acceso al Panel</h1>
+                <p class="text-xs text-slate-400">Ingresa con tu correo y contraseña o con tu cuenta de Google.</p>
+            </div>
+
+            <form id="form-login-admin" onsubmit="enviarLoginAdmin(event)" class="space-y-4">
+                <div>
+                    <label for="login-usuario" class="block text-xs font-medium text-slate-300 mb-1.5">Correo electrónico</label>
+                    <input
+                        type="email"
+                        id="login-usuario"
+                        autocomplete="username"
+                        required
+                        placeholder="admin@gimnasio.com"
+                        class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-brandblue"
+                    >
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-medium text-slate-300 mb-1.5">Contraseña</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        autocomplete="current-password"
+                        required
+                        placeholder="••••••••"
+                        class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-brandblue"
+                    >
+                </div>
+
+                <p id="login-error-msg" class="text-xs text-red-400 hidden"></p>
+
+                <button
+                    type="submit"
+                    id="btn-login-admin"
+                    class="w-full bg-brandblue hover:bg-blue-600 text-white text-sm font-semibold py-3 px-4 rounded-xl transition-all shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2"
+                >
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Ingresar al Panel</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="btn-login-google"
+                    onclick="if (typeof window.loginAdminConGoogle === 'function') window.loginAdminConGoogle();"
+                    class="w-full bg-slate-800 hover:bg-slate-700 border border-cardborder text-slate-100 text-sm font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2"
+                >
+                    <i class="fa-brands fa-google text-sky-400"></i>
+                    <span>Continuar con Google</span>
+                </button>
+
+                <div class="pt-3 border-t border-cardborder/70 space-y-2 text-center text-xs text-slate-400">
+                    <p class="leading-relaxed text-[11px] text-slate-400">
+                        ¿Olvidaste tu contraseña? Escribe tu correo arriba y haz clic aquí:
+                        <button
+                            type="button"
+                            id="btn-resetear-password"
+                            onclick="solicitarResetPasswordAdmin()"
+                            class="text-brandorange hover:text-orange-400 underline underline-offset-2 font-medium transition-colors ml-1"
+                        >
+                            Enviar correo de recuperación
+                        </button>
+                    </p>
+                    <p id="login-recuperacion-msg" class="text-xs hidden"></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SIDEBAR DE NAVEGACIÓN -->
+    <aside id="sidebar-admin" class="w-64 bg-cardbg border-r border-cardborder hidden flex-col justify-between p-4 shrink-0">
+        <div>
+            <div class="flex items-center space-x-3 px-2 py-4 mb-6 border-b border-cardborder">
+                <div class="bg-brandblue/20 p-2 rounded-xl text-brandblue">
+                    <i class="fa-solid fa-bolt text-xl"></i>
+                </div>
+                <div>
+                    <span id="sidebar-brand" class="font-bold text-lg tracking-wide block">Panel Admin</span>
+                    <span class="text-xs text-slate-400">Gestión Integral</span>
+                </div>
+            </div>
+
+            <nav id="admin-nav" class="space-y-1">
+                <a href="#dashboard" onclick="cambiarVistaAdmin('dashboard', event)" data-vista="dashboard" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-xl bg-brandblue text-white font-medium text-sm transition-all shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-chart-pie w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#config" onclick="cambiarVistaAdmin('config', event)" data-vista="config" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 font-medium text-sm transition-all">
+                    <i class="fa-solid fa-sliders w-5"></i>
+                    <span>Configuración</span>
+                </a>
+                <a href="#planes" onclick="cambiarVistaAdmin('planes', event)" data-vista="planes" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 font-medium text-sm transition-all">
+                    <i class="fa-solid fa-tags w-5"></i>
+                    <span>Planes</span>
+                </a>
+                <a href="#productos" onclick="cambiarVistaAdmin('productos', event)" data-vista="productos" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 font-medium text-sm transition-all">
+                    <i class="fa-solid fa-box-open w-5"></i>
+                    <span>Productos</span>
+                </a>
+                <a href="#clientes" onclick="cambiarVistaAdmin('clientes', event)" data-vista="clientes" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 font-medium text-sm transition-all">
+                    <i class="fa-solid fa-users w-5"></i>
+                    <span>Clientes</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="pt-4 border-t border-cardborder space-y-3 px-2">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center font-bold text-slate-200 shrink-0">
+                    AD
+                </div>
+                <div class="overflow-hidden">
+                    <p id="admin-usuario-activo" class="text-sm font-medium truncate">Administrador</p>
+                    <p class="text-xs text-slate-400 truncate">Sesión Activa</p>
+                </div>
+            </div>
+            <button
+                type="button"
+                onclick="cerrarSesionAdmin()"
+                class="w-full text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 py-2 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5"
+            >
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Cerrar sesión</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div id="contenedor-principal-admin" class="flex-1 hidden flex-col min-w-0 overflow-hidden">
+        <header class="h-16 bg-cardbg border-b border-cardborder flex items-center justify-between px-6 shrink-0">
+            <div class="flex items-center space-x-4">
+                <button onclick="document.getElementById('sidebar-admin').classList.toggle('hidden')" class="md:hidden text-slate-400 hover:text-slate-100 focus:outline-none">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <h1 id="header-vista-titulo" class="text-lg font-semibold tracking-wide text-slate-100">Dashboard Overview</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span id="status-sync" class="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1.5 rounded-full font-medium border border-emerald-500/20">
+                    <i class="fa-solid fa-rotate mr-1.5"></i> Conectado
+                </span>
+            </div>
+        </header>
+
+        <!-- Área Dinámica Inyectada (Nicho) -->
+        <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6">
+            <section id="admin-vista-dashboard" class="admin-section active space-y-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider">Clientes Activos</span>
+                <i class="fa-solid fa-users text-brandblue"></i>
+            </div>
+            <div id="metric-socios" class="text-2xl font-bold text-slate-100">-</div>
+            <div class="text-xs text-emerald-400 mt-2 flex items-center font-medium">
+                <i class="fa-solid fa-arrow-trend-up mr-1"></i> Sincronizado Firestore
+            </div>
+        </div>
+
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider">Productos</span>
+                <i class="fa-solid fa-box-open text-brandorange"></i>
+            </div>
+            <div id="metric-productos" class="text-2xl font-bold text-slate-100">-</div>
+            <div class="text-xs text-slate-400 mt-2">Catálogo activo</div>
+        </div>
+
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider">Planes</span>
+                <i class="fa-solid fa-tags text-purple-400"></i>
+            </div>
+            <div id="metric-planes" class="text-2xl font-bold text-slate-100">-</div>
+            <div class="text-xs text-slate-400 mt-2">Vitrina pública ok</div>
+        </div>
+
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider">Estado Firestore</span>
+                <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            </div>
+            <div class="text-2xl font-bold text-emerald-400">Online</div>
+            <div class="text-xs text-slate-400 mt-2">Base de datos ok</div>
+        </div>
+    </div>
+
+    <div class="bg-cardbg border border-cardborder rounded-2xl p-6">
+        <h3 class="text-base font-bold text-slate-100 mb-2">Accesos Rápidos</h3>
+        <p class="text-xs text-slate-400 mb-4">Selecciona una sección del menú lateral o usa los accesos directos para administrar tu gimnasio:</p>
+        <div class="flex flex-wrap gap-3">
+            <button onclick="cambiarVistaAdmin('planes')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-700">
+                <i class="fa-solid fa-tags text-purple-400 mr-2"></i> Editar Planes
+            </button>
+            <button onclick="cambiarVistaAdmin('productos')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-700">
+                <i class="fa-solid fa-box-open text-brandorange mr-2"></i> Editar Productos
+            </button>
+            <button onclick="cambiarVistaAdmin('clientes')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-700">
+                <i class="fa-solid fa-users text-brandblue mr-2"></i> Gestionar Clientes
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- VISTA 2: CONFIGURACIÓN -->
+<section id="admin-vista-config" class="admin-section space-y-6">
+    <div class="bg-cardbg border border-cardborder rounded-2xl p-6 shadow-sm space-y-6">
+        <div class="border-b border-cardborder pb-4 flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-bold text-slate-100">Configuración General</h2>
+                <p class="text-xs text-slate-400">Administra la identidad de marca y datos de contacto.</p>
+            </div>
+            <button id="btn-save-config" onclick="guardarConfiguracion()" class="bg-brandblue hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-blue-500/20">
+                <i class="fa-solid fa-floppy-disk mr-2"></i> Guardar Cambios
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Nombre del Gimnasio (`app_nombre`)</label>
+                    <input type="text" id="app_nombre" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Título Bienvenida (`pub_nombre`)</label>
+                    <input type="text" id="pub_nombre" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Eslogan (`pub_eslogan`)</label>
+                    <input type="text" id="pub_eslogan" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">WhatsApp de Contacto (`contacto_wa`)</label>
+                    <input type="text" id="contacto_wa" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Texto Pie de Página (`footer_texto`)</label>
+                    <input type="text" id="footer_texto" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                </div>
+                <div>
+                    <label for="esquema_color" class="block text-xs font-medium text-slate-300 mb-1">Esquema de Colores Público (`esquema_color`)</label>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <select id="esquema_color" onchange="actualizarVistaPreviaEsquema(this.value)" class="flex-1 bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                            <option value="azul_celeste">Azul y Celeste (Clásico)</option>
+                            <option value="naranja_pro">Naranja y Ámbar</option>
+                            <option value="esmeralda_oscuro">Esmeralda y Cian</option>
+                            <option value="violeta_fucsia">Violeta y Fucsia</option>
+                            <option value="rojo_dorado">Rojo y Dorado</option>
+                        </select>
+                        <div id="previa-esquema-color" class="shrink-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Dirección (`direccion_texto`)</label>
+                    <input type="text" id="direccion_texto" placeholder="Ej: Av. Colón 1234, Córdoba" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Horarios de Atención (`horarios_texto`)</label>
+                    <input type="text" id="horarios_texto" placeholder="Ej: Lun a Vie 07:00 a 22:00" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">URL Google Maps (`mapa_url`)</label>
+                    <input type="text" id="mapa_url" placeholder="https://maps.google.com/?q=..." class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">URL Embed Mapa (`mapa_embed_url`)</label>
+                    <input type="text" id="mapa_embed_url" placeholder="https://www.google.com/maps?q=...&output=embed" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-3 border-t border-cardborder space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-sky-400">
+                    Selecciona imagen o video o agrega la tuya
+                </label>
+                <p class="text-[11px] text-slate-400 mt-0.5">
+                    Haz clic en una miniatura para elegirla o escribe/pega una URL directa en la caja inferior.
+                </p>
+            </div>
+
+            <div id="galeria-selector-multimedia" class="bg-darkbg/80 border border-cardborder rounded-xl p-3 max-h-72 overflow-y-auto space-y-4">
+                <p class="text-xs text-slate-400">Cargando medios...</p>
+            </div>
+
+            <!-- AGREGAR IMAGEN VALIDADA A FIRESTORE -->
+            <div class="bg-darkbg/60 border border-cardborder rounded-xl p-4 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                    <label for="input-nueva-imagen-url" class="text-xs font-semibold text-slate-200 shrink-0">
+                        Agrega tus imágenes a tu App:
+                    </label>
+                    <input
+                        type="url"
+                        id="input-nueva-imagen-url"
+                        placeholder="https://ejemplo.com/imagen.jpg (máx. 2 MB, solo imágenes)"
+                        class="flex-1 bg-darkbg border border-cardborder rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-brandblue"
+                    >
+                    <button
+                        type="button"
+                        id="btn-agregar-imagen-url"
+                        onclick="validarYAgregarImagenUrl()"
+                        class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shrink-0 flex items-center justify-center gap-1.5"
+                    >
+                        <i class="fa-solid fa-plus-circle"></i>
+                        <span>Agregar imagen</span>
+                    </button>
+                </div>
+
+                <p id="estado-agregar-imagen-url" class="text-[11px] text-slate-400 hidden"></p>
+
+                <div class="pt-1 text-[11px] text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span class="font-medium text-slate-300">Sitios donde subir tus imágenes y obtener urls:</span>
+                    <a href="https://postimages.org/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">Postimages</a>
+                    <a href="https://unsplash.com/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">Unsplash</a>
+                    <a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">Pexels</a>
+                </div>
+            </div>
+
+            <div>
+                <label for="imagen_o_video_inicio" class="block text-xs font-medium text-slate-300 mb-1">
+                    URL Imagen o Video de Inicio
+                </label>
+                <input
+                    type="text"
+                    id="imagen_o_video_inicio"
+                    oninput="resaltarTarjetaPorUrl(this.value)"
+                    placeholder="https://res.cloudinary.com/..."
+                    class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brandblue"
+                >
+                <p id="estado-subida-imagen-inicio" class="text-[11px] text-slate-400 mt-1.5">
+                    Pega una URL pública (Cloudinary, etc.) o elige una del selector superior y guarda cambios.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VISTA 3: PLANES -->
+<section id="admin-vista-planes" class="admin-section space-y-6">
+    <div class="bg-cardbg border border-cardborder rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-cardborder pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-100">Planes y Membresías</h2>
+                <p class="text-xs text-slate-400">Edita los planes visibles en la pantalla principal.</p>
+            </div>
+            <button onclick="abrirModalCRUD('Planes', 'crear')" class="bg-brandblue hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">
+                <i class="fa-solid fa-plus mr-1.5"></i> Nuevo Plan
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-cardborder text-slate-400 text-xs uppercase">
+                        <th class="py-3 px-3">ID</th>
+                        <th class="py-3 px-3">Nombre</th>
+                        <th class="py-3 px-3">Precio</th>
+                        <th class="py-3 px-3">Duración</th>
+                        <th class="py-3 px-3">Descripción</th>
+                        <th class="py-3 px-3 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-planes" class="divide-y divide-cardborder text-slate-200"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- VISTA 4: PRODUCTOS -->
+<section id="admin-vista-productos" class="admin-section space-y-6">
+    <div class="bg-cardbg border border-cardborder rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-cardborder pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-100">Productos</h2>
+                <p class="text-xs text-slate-400">Administra los suplementos, pases y artículos en venta.</p>
+            </div>
+            <button onclick="abrirModalCRUD('Productos', 'crear')" class="bg-brandblue hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">
+                <i class="fa-solid fa-plus mr-1.5"></i> Nuevo Producto
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-cardborder text-slate-400 text-xs uppercase">
+                        <th class="py-3 px-3">Código</th>
+                        <th class="py-3 px-3">Nombre</th>
+                        <th class="py-3 px-3">Precio</th>
+                        <th class="py-3 px-3">Categoría</th>
+                        <th class="py-3 px-3">Descripción</th>
+                        <th class="py-3 px-3 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-productos" class="divide-y divide-cardborder text-slate-200"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- VISTA 5: CLIENTES -->
+<section id="admin-vista-clientes" class="admin-section space-y-6">
+    <div class="bg-cardbg border border-cardborder rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-cardborder pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-100">Clientes</h2>
+                <p class="text-xs text-slate-400">Gestiona el padrón de clientes, planes activos y vencimientos.</p>
+            </div>
+            <button onclick="abrirModalCRUD('Clientes', 'crear')" class="bg-brandblue hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">
+                <i class="fa-solid fa-plus mr-1.5"></i> Nuevo Cliente
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-cardborder text-slate-400 text-xs uppercase">
+                        <th class="py-3 px-3">ID</th>
+                        <th class="py-3 px-3">Nombre</th>
+                        <th class="py-3 px-3">Teléfono</th>
+                        <th class="py-3 px-3">Plan Actual</th>
+                        <th class="py-3 px-3">Vencimiento</th>
+                        <th class="py-3 px-3 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-clientes" class="divide-y divide-cardborder text-slate-200"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- MODAL UNIVERSAL PARA CREAR / EDITAR -->
+<div id="modal-crud" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-cardbg border border-cardborder rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+        <div class="flex items-center justify-between border-b border-cardborder px-6 py-4 shrink-0">
+            <h3 id="modal-crud-titulo" class="text-base font-bold text-slate-100">Editar Registro</h3>
+            <button type="button" onclick="cerrarModalCRUD()" class="text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="modal-crud-campos" class="space-y-3 px-6 py-4 overflow-y-auto flex-1 min-h-0"></div>
+        <div class="flex justify-end gap-3 px-6 py-4 border-t border-cardborder bg-cardbg shrink-0">
+            <button type="button" onclick="cerrarModalCRUD()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Cancelar</button>
+            <button type="button" id="btn-guardar-crud" onclick="confirmarGuardadoCRUD()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brandblue text-white hover:bg-blue-600">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let DATOS_GLOBALES_ADMIN = {};
+    let ESTADO_MODAL = { hoja: '', accion: '', filaIndex: null, codigoActual: '' };
+    const MAX_IMAGEN_BYTES = 2 * 1024 * 1024; // 2 MB
+
+    const ESQUEMAS_HOJAS = {
+        Planes: [
+            { label: 'ID Plan', tipo: 'id' },
+            { label: 'Nombre del Plan', tipo: 'texto', requerido: true },
+            { label: 'Precio', tipo: 'numero', requerido: true },
+            { label: 'Duración (Días)', tipo: 'entero', requerido: true },
+            { label: 'Descripción', tipo: 'texto', requerido: false }
+        ],
+        Productos: [
+            { label: 'Código', tipo: 'id' },
+            { label: 'Nombre', tipo: 'texto', requerido: true },
+            { label: 'Precio', tipo: 'numero', requerido: true },
+            { label: 'Categoría', tipo: 'texto', requerido: true },
+            { label: 'Descripción', tipo: 'texto', requerido: false },
+            { label: 'URL Imagen (opcional)', tipo: 'texto', requerido: false }
+        ],
+        Clientes: [
+            { label: 'ID Cliente', tipo: 'id' },
+            { label: 'Nombre', tipo: 'texto', requerido: true },
+            { label: 'Teléfono', tipo: 'telefono', requerido: true },
+            { label: 'Plan Actual', tipo: 'select_plan', requerido: true },
+            { label: 'Vencimiento', tipo: 'fecha', requerido: true }
+        ]
+    };
+
+    const PREFIJOS_HOJAS = {
+        Planes: { prefijo: 'PLAN-', digitos: 2 },
+        Productos: { prefijo: 'PROD-', digitos: 3 },
+        Clientes: { prefijo: 'CLI-', digitos: 3 }
+    };
+
+    function sanitizarEntrada(el, tipo) {
+        if (!el) return;
+        if (tipo === 'entero') {
+            el.value = el.value.replace(/\D/g, '');
+        } else if (tipo === 'numero') {
+            let limpio = el.value.replace(/[^0-9.]/g, '');
+            const partes = limpio.split('.');
+            if (partes.length > 2) {
+                limpio = partes[0] + '.' + partes.slice(1).join('');
+            }
+            el.value = limpio;
+        } else if (tipo === 'telefono') {
+            el.value = el.value.replace(/[^0-9\s\-+()]/g, '');
+        }
+    }
+
+    function generarSiguienteCodigo(hoja) {
+        const key = hoja.toLowerCase();
+        const matriz = DATOS_GLOBALES_ADMIN[key] || [];
+        const conf = PREFIJOS_HOJAS[hoja] || { prefijo: 'ID-', digitos: 3 };
+        let maxNum = 0;
+
+        for (let i = 1; i < matriz.length; i++) {
+            const codigoStr = String(matriz[i][0] || '').trim();
+            const match = codigoStr.match(/(\d+)$/);
+            if (match) {
+                const num = parseInt(match[1], 10);
+                if (num > maxNum) maxNum = num;
+            }
+        }
+
+        const siguienteNum = maxNum + 1;
+        return conf.prefijo + String(siguienteNum).padStart(conf.digitos, '0');
+    }
+
+    function renderizarTodoAdmin(data) {
+        if (!data) return;
+        DATOS_GLOBALES_ADMIN = data;
+        window.DATOS_GLOBALES_ADMIN = data;
+        const config = data.config || {};
+
+        if (config.app_nombre) {
+            document.title = "Admin - " + config.app_nombre;
+            const sb = document.getElementById('sidebar-brand');
+            if (sb) sb.innerText = config.app_nombre;
+            if (document.getElementById('app_nombre')) document.getElementById('app_nombre').value = config.app_nombre;
+        }
+        if (config.pub_nombre && document.getElementById('pub_nombre')) document.getElementById('pub_nombre').value = config.pub_nombre;
+        if (config.pub_eslogan && document.getElementById('pub_eslogan')) document.getElementById('pub_eslogan').value = config.pub_eslogan;
+        if (config.contacto_wa && document.getElementById('contacto_wa')) document.getElementById('contacto_wa').value = config.contacto_wa;
+        if (config.footer_texto && document.getElementById('footer_texto')) document.getElementById('footer_texto').value = config.footer_texto;
+        if (document.getElementById('esquema_color')) {
+            const esquemaActivo = config.esquema_color || 'azul_celeste';
+            document.getElementById('esquema_color').value = esquemaActivo;
+            actualizarVistaPreviaEsquema(esquemaActivo);
+        }
+        document.getElementById('metric-socios').innerText = data.clientes ? Math.max(0, data.clientes.length - 1) : 0;
+        document.getElementById('metric-productos').innerText = data.productos ? Math.max(0, data.productos.length - 1) : 0;
+        document.getElementById('metric-planes').innerText = (data.planes ? Math.max(0, data.planes.length - 1) : 0) + " Planes";
+
+        renderizarTablaEntidad('Planes', data.planes, 'tabla-planes');
+        renderizarTablaEntidad('Productos', data.productos, 'tabla-productos');
+        renderizarTablaEntidad('Clientes', data.clientes, 'tabla-clientes');
+
+        if (config.direccion_texto !== undefined && document.getElementById('direccion_texto')) {
+            document.getElementById('direccion_texto').value = config.direccion_texto || '';
+        }
+        if (config.horarios_texto !== undefined && document.getElementById('horarios_texto')) {
+            document.getElementById('horarios_texto').value = config.horarios_texto || '';
+        }
+        if (config.mapa_url !== undefined && document.getElementById('mapa_url')) {
+            document.getElementById('mapa_url').value = config.mapa_url || '';
+        }
+        if (config.mapa_embed_url !== undefined && document.getElementById('mapa_embed_url')) {
+            document.getElementById('mapa_embed_url').value = config.mapa_embed_url || '';
+        }
+        poblarYSincronizarMultimediaInicio(data.multimedia, config.imagen_o_video_inicio);
+    }
+
+
+    function renderizarTablaEntidad(nombreHoja, matriz, tbodyId) {
+        const tbody = document.getElementById(tbodyId);
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        const esProductos = nombreHoja === 'Productos';
+        const colspanVacio = esProductos ? 7 : 6;
+
+        if (!matriz || matriz.length <= 1) {
+            tbody.innerHTML = `<tr><td colspan="${colspanVacio}" class="py-6 text-center text-slate-400 text-xs">No hay registros cargados en ${nombreHoja}.</td></tr>`;
+            return;
+        }
+
+        for (let i = 1; i < matriz.length; i++) {
+            const fila = matriz[i];
+            if (!fila[0] && !fila[1]) continue;
+            const filaSheetIndex = i + 1;
+
+            const urlImgProd = esProductos ? String(fila[5] || '').trim() : '';
+            const celdaImagenHtml = esProductos
+                ? `<td class="py-3 px-3">
+                    ${urlImgProd
+                        ? `<img src="${escaparAtributo(urlImgProd)}" alt="${escaparAtributo(fila[1] || 'Producto')}" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-cardborder bg-slate-900">`
+                        : `<span class="text-xs text-slate-500">-</span>`}
+                   </td>`
+                : '';
+
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-slate-800/40 transition-colors";
+            tr.innerHTML = `
+                <td class="py-3 px-3 font-mono text-xs text-sky-400">${fila[0] || ''}</td>
+                <td class="py-3 px-3 font-medium">${fila[1] || ''}</td>
+                <td class="py-3 px-3">${fila[2] || ''}</td>
+                <td class="py-3 px-3">${fila[3] || ''}</td>
+                <td class="py-3 px-3 text-xs text-slate-400">${fila[4] || ''}</td>
+                ${celdaImagenHtml}
+                <td class="py-3 px-3 text-right space-x-2 whitespace-nowrap">
+                    <button onclick="abrirModalCRUD('${nombreHoja}', 'editar', ${filaSheetIndex})" class="text-sky-400 hover:text-sky-300 text-xs px-2 py-1 rounded bg-sky-500/10">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button onclick="eliminarRegistroCRUD('${nombreHoja}', ${filaSheetIndex})" class="text-red-400 hover:text-red-300 text-xs px-2 py-1 rounded bg-red-500/10">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+    }
+
+    function normalizarFechaISO(valor) {
+        if (!valor) return '';
+        const str = String(valor).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+        const matchDMY = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (matchDMY) {
+            return `${matchDMY[3]}-${matchDMY[2].padStart(2, '0')}-${matchDMY[1].padStart(2, '0')}`;
+        }
+        return str;
+    }
+
+    function sincronizarFechaDesdePicker(idx) {
+        const picker = document.getElementById(`crud-picker-${idx}`);
+        const inputTexto = document.getElementById(`crud-input-${idx}`);
+        if (picker && inputTexto) {
+            inputTexto.value = picker.value;
+        }
+    }
+
+
+    function abrirModalCRUD(hoja, accion, filaIndex = null) {
+        const estadoAdmin = window.DATOS_GLOBALES_ADMIN || DATOS_GLOBALES_ADMIN || {};
+        console.log('[CRUD] abrirModalCRUD:', { hoja, accion, filaIndex, fila: estadoAdmin?.[hoja?.toLowerCase()]?.[filaIndex - 1] });
+        const campos = ESQUEMAS_HOJAS[hoja];
+        const cont = document.getElementById('modal-crud-campos');
+        if (!campos || !cont) return;
+
+        let valoresActuales = new Array(campos.length).fill('');
+        let codigoAsignado = '';
+
+        if (accion === 'editar' && filaIndex) {
+            const key = hoja.toLowerCase();
+            const matriz = estadoAdmin[key];
+            if (matriz && Array.isArray(matriz[filaIndex - 1])) {
+                valoresActuales = matriz[filaIndex - 1];
+                codigoAsignado = String(valoresActuales[0] || '').trim();
+            }
+        }
+
+        if (!codigoAsignado) {
+            codigoAsignado = generarSiguienteCodigo(hoja);
+        }
+
+        ESTADO_MODAL = { hoja, accion, filaIndex, codigoActual: codigoAsignado };
+        document.getElementById('modal-crud-titulo').innerText =
+            (accion === 'crear' ? 'Nuevo en ' : 'Editar en ') + hoja + ` (${codigoAsignado})`;
+
+        let htmlInputs = '';
+        for (let idx = 1; idx < campos.length; idx++) {
+            const campo = campos[idx];
+            const val = valoresActuales[idx] !== undefined ? String(valoresActuales[idx]).trim() : '';
+
+            if (campo.tipo === 'select_plan') {
+                const planesMatriz = estadoAdmin.planes || [];
+                let optionsHtml = `<option value="">-- Seleccionar Plan --</option>`;
+                let planEncontrado = false;
+
+                for (let p = 1; p < planesMatriz.length; p++) {
+                    const nombrePlan = String(planesMatriz[p][1] || '').trim();
+                    if (!nombrePlan) continue;
+                    const selected = (nombrePlan === val) ? 'selected' : '';
+                    if (selected) planEncontrado = true;
+                    optionsHtml += `<option value="${escaparAtributo(nombrePlan)}" ${selected}>${escaparAtributo(nombrePlan)}</option>`;
+                }
+
+                if (val && !planEncontrado) {
+                    optionsHtml += `<option value="${escaparAtributo(val)}" selected>${escaparAtributo(val)} (Plan eliminado - elija uno vigente)</option>`;
+                }
+
+                htmlInputs += `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">${campo.label}</label>
+                        <select id="crud-input-${idx}" class="w-full bg-darkbg border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                            ${optionsHtml}
+                        </select>
+                    </div>
+                `;
+            } else if (campo.tipo === 'fecha') {
+                const fechaISO = normalizarFechaISO(val);
+                htmlInputs += `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">${campo.label}</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="crud-input-${idx}" value="${escaparAtributo(fechaISO)}" readonly placeholder="AAAA-MM-DD" class="flex-1 bg-darkbg/70 border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-200 cursor-not-allowed focus:outline-none">
+                            <div class="relative inline-flex items-center justify-center bg-slate-800 hover:bg-slate-700 border border-cardborder text-sky-400 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer overflow-hidden" title="Seleccionar fecha">
+                                <i class="fa-regular fa-calendar-days pointer-events-none"></i>
+                                <input type="date" id="crud-picker-${idx}" value="${escaparAtributo(fechaISO)}" onchange="sincronizarFechaDesdePicker(${idx})" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const inputModeAttr = campo.tipo === 'entero'
+                    ? 'inputmode="numeric"'
+                    : (campo.tipo === 'numero' ? 'inputmode="decimal"' : (campo.tipo === 'telefono' ? 'inputmode="tel"' : ''));
+                const oninputExtra = (hoja === 'Productos' && idx === 5)
+                    ? `; resaltarMiniaturaProductoModal(this.value)`
+                    : '';
+                const selectorHtml = (hoja === 'Productos' && idx === 5)
+                    ? `
+                        <div class="mt-2.5 pt-2.5 border-t border-cardborder/70 space-y-1.5">
+                            <p class="text-[11px] font-semibold text-sky-400">O elige una imagen de Multimedia:</p>
+                            <div id="galeria-crud-producto-imagenes" class="bg-darkbg/80 border border-cardborder rounded-xl p-2"></div>
+                        </div>
+                    `
+                    : '';
+
+                htmlInputs += `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">${campo.label}</label>
+                        <input type="text" ${inputModeAttr} id="crud-input-${idx}" value="${escaparAtributo(val)}" oninput="sanitizarEntrada(this, '${campo.tipo}')${oninputExtra}" class="w-full bg-darkbg border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                        ${selectorHtml}
+                    </div>
+                `;
+            }
+        }
+        cont.innerHTML = htmlInputs;
+        cont.scrollTop = 0;
+
+        if (hoja === 'Productos') {
+            const inputImgProd = document.getElementById('crud-input-5');
+            renderizarSelectorImagenesProductoCRUD(inputImgProd ? inputImgProd.value : '');
+        }
+
+        const modal = document.getElementById('modal-crud');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+    
+
+    function validarCamposCRUD(hoja) {
+        const campos = ESQUEMAS_HOJAS[hoja];
+        const valores = [];
+
+        for (let idx = 1; idx < campos.length; idx++) {
+            const campo = campos[idx];
+            const el = document.getElementById(`crud-input-${idx}`);
+            const val = el ? el.value.trim() : '';
+
+            if (campo.requerido && !val) {
+                alert(`El campo "${campo.label}" es obligatorio.`);
+                if (el) el.focus();
+                return null;
+            }
+
+            if (val !== '') {
+                if (campo.tipo === 'numero') {
+                    const num = Number(val);
+                    if (!/^\d+(\.\d+)?$/.test(val) || isNaN(num) || num < 0) {
+                        alert(`El campo "${campo.label}" debe ser un número válido (ej: 15000 o 15000.50).`);
+                        el.focus();
+                        return null;
+                    }
+                } else if (campo.tipo === 'entero') {
+                    if (!/^\d+$/.test(val) || parseInt(val, 10) <= 0) {
+                        alert(`El campo "${campo.label}" debe ser un número entero mayor a 0.`);
+                        el.focus();
+                        return null;
+                    }
+                } else if (campo.tipo === 'telefono') {
+                    const soloDigitos = val.replace(/\D/g, '');
+                    if (soloDigitos.length < 7 || !/^[\d\s\-+()]+$/.test(val)) {
+                        alert(`El campo "${campo.label}" debe contener un teléfono válido (números, espacios o guiones, mínimo 7 dígitos).`);
+                        el.focus();
+                        return null;
+                    }
+                } else if (campo.tipo === 'fecha') {
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+                        alert(`Debe seleccionar una fecha válida en "${campo.label}" usando el botón del calendario.`);
+                        return null;
+                    }
+                }
+            }
+
+            valores.push(val);
+        }
+
+        return valores;
+    }
+
+    function cerrarModalCRUD() {
+        const modal = document.getElementById('modal-crud');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    async function confirmarGuardadoCRUD() {
+        const { hoja, accion, filaIndex, codigoActual } = ESTADO_MODAL;
+        const valoresValidados = validarCamposCRUD(hoja);
+        if (!valoresValidados) return;
+
+        if (typeof window.gestionarRegistroSheet !== 'function') {
+            alert("No se cargó el módulo de conexión a Firestore.");
+            return;
+        }
+
+        const datosFila = [codigoActual, ...valoresValidados];
+        const btn = document.getElementById('btn-guardar-crud');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = 'Guardando...';
+        }
+
+        try {
+            await window.gestionarRegistroSheet(hoja, accion, filaIndex, datosFila);
+        } catch (err) {
+            alert("Error al guardar: " + (err.message || err));
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = 'Guardar';
+            }
+        }
+    }
+
+    async function eliminarRegistroCRUD(hoja, filaIndex) {
+        if (hoja === 'Planes') {
+            const matrizPlanes = DATOS_GLOBALES_ADMIN.planes || [];
+            const filaPlan = matrizPlanes[filaIndex - 1];
+            const nombrePlan = filaPlan ? String(filaPlan[1] || '').trim() : '';
+
+            if (nombrePlan) {
+                const matrizClientes = DATOS_GLOBALES_ADMIN.clientes || [];
+                const clientesConPlan = [];
+                for (let i = 1; i < matrizClientes.length; i++) {
+                    if (String(matrizClientes[i][3] || '').trim() === nombrePlan) {
+                        clientesConPlan.push(matrizClientes[i][1] || matrizClientes[i][0]);
+                    }
+                }
+
+                if (clientesConPlan.length > 0) {
+                    alert(
+                        `No se puede eliminar el plan "${nombrePlan}" porque está asignado a ${clientesConPlan.length} cliente(s):\n\n` +
+                        `• ${clientesConPlan.join('\n• ')}\n\n` +
+                        `Cámbiales el plan primero antes de eliminarlo.`
+                    );
+                    return;
+                }
+            }
+        }
+
+        if (!confirm("¿Seguro que deseas eliminar este registro de " + hoja + "?")) return;
+
+        if (typeof window.gestionarRegistroSheet !== 'function') {
+            alert("No se cargó el módulo de conexión a Firestore.");
+            return;
+        }
+
+        try {
+            await window.gestionarRegistroSheet(hoja, 'eliminar', filaIndex, []);
+        } catch (err) {
+            alert("Error al eliminar: " + (err.message || err));
+        }
+    }
+
+    async function guardarConfiguracion() {
+        const wa = document.getElementById('contacto_wa').value.trim();
+        if (wa && !/^\d{8,15}$/.test(wa)) {
+            alert("El campo WhatsApp de Contacto debe contener solo números (ej: 5493512345678).");
+            document.getElementById('contacto_wa').focus();
+            return;
+        }
+
+        if (typeof window.guardarConfiguracionSheet !== 'function') {
+            alert("No se cargó el módulo de conexión a Firestore.");
+            return;
+        }
+
+        const btn = document.getElementById('btn-save-config');
+        const textoOriginal = '<i class="fa-solid fa-floppy-disk mr-2"></i> Guardar Cambios';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Guardando...';
+        }
+
+        const configObj = {
+            app_nombre: document.getElementById('app_nombre').value.trim(),
+            pub_nombre: document.getElementById('pub_nombre').value.trim(),
+            pub_eslogan: document.getElementById('pub_eslogan').value.trim(),
+            contacto_wa: wa,
+            footer_texto: document.getElementById('footer_texto').value.trim(),
+            esquema_color: document.getElementById('esquema_color') ? document.getElementById('esquema_color').value : 'azul_celeste',
+            direccion_texto: document.getElementById('direccion_texto').value.trim(),
+            horarios_texto: document.getElementById('horarios_texto').value.trim(),
+            mapa_url: document.getElementById('mapa_url').value.trim(),
+            mapa_embed_url: document.getElementById('mapa_embed_url').value.trim(),
+            imagen_o_video_inicio: document.getElementById('imagen_o_video_inicio')
+                ? document.getElementById('imagen_o_video_inicio').value.trim()
+                : ''
+        };
+
+        try {
+            await window.guardarConfiguracionSheet(configObj);
+        } catch (err) {
+            alert("Error al guardar configuración: " + (err.message || err));
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = textoOriginal;
+            }
+        }
+    }
+
+    function setEstadoAgregarImagen(msg, tipo = 'info') {
+        const el = document.getElementById('estado-agregar-imagen-url');
+        if (!el) return;
+        const clasesPorTipo = {
+            info: 'text-[11px] text-slate-400',
+            ok: 'text-[11px] text-emerald-400',
+            error: 'text-[11px] text-red-400'
+        };
+        el.className = clasesPorTipo[tipo] || clasesPorTipo.info;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+    }
+
+    function pareceVideoPorUrl(url) {
+        return /\.(mp4|webm|ogg|mov|avi|mkv|m3u8)(\?|#|$)/i.test(url);
+    }
+
+    function cargarImagenConTimeout(url, timeoutMs = 8000) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            let terminado = false;
+            const timer = setTimeout(() => {
+                if (terminado) return;
+                terminado = true;
+                img.src = '';
+                reject(new Error('Tiempo de espera agotado al cargar la imagen.'));
+            }, timeoutMs);
+
+            img.onload = () => {
+                if (terminado) return;
+                terminado = true;
+                clearTimeout(timer);
+                if (!img.naturalWidth || !img.naturalHeight) {
+                    reject(new Error('La URL no corresponde a una imagen válida.'));
+                    return;
+                }
+                resolve({ width: img.naturalWidth, height: img.naturalHeight });
+            };
+
+            img.onerror = () => {
+                if (terminado) return;
+                terminado = true;
+                clearTimeout(timer);
+                reject(new Error('No se pudo cargar la imagen desde esa URL (verifica el enlace directo o permisos).'));
+            };
+
+            img.src = url;
+        });
+    }
+
+    async function verificarPesoYTipoImagen(url) {
+        // 1. Verificar que cargue como imagen real en el navegador
+        await cargarImagenConTimeout(url);
+
+        // 2. Intentar verificar tamaño (< 2 MB) y Content-Type (solo image/*)
+        let pesoConocido = false;
+        try {
+            const headRes = await fetch(url, { method: 'HEAD' });
+            if (headRes.ok) {
+                const contentType = (headRes.headers.get('content-type') || '').toLowerCase();
+                if (contentType && !contentType.startsWith('image/')) {
+                    throw new Error('El enlace no devuelve un archivo de imagen (no se permiten videos ni páginas).');
+                }
+                const lenHeader = headRes.headers.get('content-length');
+                if (lenHeader) {
+                    const bytes = parseInt(lenHeader, 10);
+                    if (!isNaN(bytes) && bytes > 0) {
+                        pesoConocido = true;
+                        if (bytes > MAX_IMAGEN_BYTES) {
+                            const mb = (bytes / (1024 * 1024)).toFixed(2);
+                            throw new Error(`La imagen pesa ${mb} MB y supera el límite permitido de 2 MB.`);
+                        }
+                    }
+                }
+            }
+        } catch (errHead) {
+            if (/supera el límite|no devuelve un archivo de imagen/i.test(errHead.message)) {
+                throw errHead;
+            }
+        }
+
+        if (!pesoConocido) {
+            try {
+                const getRes = await fetch(url, { method: 'GET' });
+                if (getRes.ok) {
+                    const contentType = (getRes.headers.get('content-type') || '').toLowerCase();
+                    if (contentType && !contentType.startsWith('image/')) {
+                        throw new Error('El enlace no corresponde a una imagen (solo imágenes, no videos).');
+                    }
+                    const blob = await getRes.blob();
+                    if (blob.type && !blob.type.startsWith('image/')) {
+                        throw new Error('El archivo descargado no es una imagen válida.');
+                    }
+                    if (blob.size > MAX_IMAGEN_BYTES) {
+                        const mb = (blob.size / (1024 * 1024)).toFixed(2);
+                        throw new Error(`La imagen pesa ${mb} MB y supera el límite máximo de 2 MB.`);
+                    }
+                    pesoConocido = true;
+                }
+            } catch (errGet) {
+                if (/supera el límite|no corresponde a una imagen|no es una imagen/i.test(errGet.message)) {
+                    throw errGet;
+                }
+            }
+        }
+
+        if (!pesoConocido) {
+            throw new Error('No se pudo verificar que la imagen pese menos de 2 MB (el servidor bloquea la consulta de tamaño). Usa una URL con acceso directo.');
+        }
+    }
+
+    async function guardarUrlImagenEnFirestore(url) {
+        if (typeof window.agregarImagenMultimediaFirestore === 'function') {
+            await window.agregarImagenMultimediaFirestore(url);
+            return;
+        }
+
+        if (typeof window.db !== 'undefined' && window.db && typeof window.db.doc === 'function') {
+            const docRef = window.db.doc('público/datos/multimedia/imagenes');
+            if (typeof firebase !== 'undefined' && firebase.firestore && firebase.firestore.FieldValue) {
+                await docRef.set({
+                    imagenes: firebase.firestore.FieldValue.arrayUnion(url)
+                }, { merge: true });
+                return;
+            }
+        }
+
+        throw new Error('No se encontró la función de guardado en Firestore (`público/datos/multimedia/imagenes`).');
+    }
+
+
+    function sincronizarEstadoLocalImagen(url) {
+        const limpia = String(url || '').trim();
+        if (!limpia) return;
+
+        const base = (window.DATOS_GLOBALES_ADMIN && typeof window.DATOS_GLOBALES_ADMIN === 'object')
+            ? window.DATOS_GLOBALES_ADMIN
+            : ((typeof DATOS_GLOBALES_ADMIN !== 'undefined' && DATOS_GLOBALES_ADMIN && typeof DATOS_GLOBALES_ADMIN === 'object')
+                ? DATOS_GLOBALES_ADMIN
+                : {});
+
+        if (!base._raw || typeof base._raw !== 'object') {
+            base._raw = {};
+        }
+        if (!base._raw.multimedia || typeof base._raw.multimedia !== 'object' || Array.isArray(base._raw.multimedia)) {
+            base._raw.multimedia = { imagenes: [], videos: [] };
+        }
+        if (!Array.isArray(base._raw.multimedia.imagenes)) {
+            base._raw.multimedia.imagenes = [];
+        }
+        if (!base._raw.multimedia.imagenes.includes(limpia)) {
+            base._raw.multimedia.imagenes.push(limpia);
+        }
+
+        if (!Array.isArray(base.multimedia) || base.multimedia.length === 0) {
+            base.multimedia = [['tipo', 'url']];
+        }
+        const yaExiste = base.multimedia.some(
+            (fila, idx) => idx > 0 && Array.isArray(fila) && String(fila[1] || '').trim() === limpia
+        );
+        if (!yaExiste) {
+            base.multimedia.push(['imagen', limpia]);
+        }
+
+        DATOS_GLOBALES_ADMIN = base;
+        window.DATOS_GLOBALES_ADMIN = base;
+
+        const urlInicioActual = document.getElementById('imagen_o_video_inicio')
+            ? document.getElementById('imagen_o_video_inicio').value.trim()
+            : '';
+
+        poblarYSincronizarMultimediaInicio(base.multimedia, urlInicioActual);
+    }
+
+    async function validarYAgregarImagenUrl() {
+        const inputUrl = document.getElementById('input-nueva-imagen-url');
+        const btn = document.getElementById('btn-agregar-imagen-url');
+        if (!inputUrl) return;
+
+        const url = inputUrl.value.trim();
+        if (!url) {
+            setEstadoAgregarImagen('Escribe o pega la URL de una imagen antes de continuar.', 'error');
+            inputUrl.focus();
+            return;
+        }
+
+        let parsed;
+        try {
+            parsed = new URL(url);
+        } catch (_) {
+            setEstadoAgregarImagen('La URL ingresada no tiene un formato válido.', 'error');
+            inputUrl.focus();
+            return;
+        }
+
+        if (parsed.protocol !== 'https:') {
+            setEstadoAgregarImagen('Solo se aceptan URLs seguras que comiencen con https://.', 'error');
+            return;
+        }
+
+        if (pareceVideoPorUrl(url)) {
+            setEstadoAgregarImagen('No se permiten videos. Solo puedes agregar imágenes.', 'error');
+            return;
+        }
+
+        const textoOriginal = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Validando...</span>';
+        }
+        setEstadoAgregarImagen('Verificando que la imagen exista y pese menos de 2 MB...', 'info');
+
+        try {
+            await verificarPesoYTipoImagen(url);
+            await guardarUrlImagenEnFirestore(url);
+            sincronizarEstadoLocalImagen(url);
+            if (typeof window.cargarDatosAdmin === 'function') {
+                await window.cargarDatosAdmin();
+            }
+            inputUrl.value = '';
+            setEstadoAgregarImagen('Imagen validada y agregada correctamente a la galería.', 'ok');
+        } catch (err) {
+            setEstadoAgregarImagen(err.message || 'No se pudo validar o guardar la imagen.', 'error');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = textoOriginal || '<i class="fa-solid fa-plus-circle"></i><span>Agregar imagen</span>';
+            }
+        }
+    }
+
+
+    function escaparAtributo(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function resaltarTarjetaPorUrl(urlActual) {
+        const limpia = String(urlActual || '').trim();
+        const tarjetas = document.querySelectorAll('[data-media-url]');
+        tarjetas.forEach(card => {
+            const esActiva = limpia !== '' && card.dataset.mediaUrl === limpia;
+            card.classList.toggle('border-brandblue', esActiva);
+            card.classList.toggle('ring-2', esActiva);
+            card.classList.toggle('ring-brandblue/60', esActiva);
+            card.classList.toggle('bg-sky-500/10', esActiva);
+            card.classList.toggle('border-cardborder', !esActiva);
+        });
+    }
+
+    function seleccionarTarjetaMultimedia(url) {
+        const inputEl = document.getElementById('imagen_o_video_inicio');
+        if (!inputEl) return;
+        inputEl.value = url;
+        resaltarTarjetaPorUrl(url);
+    }
+
+    function previsualizarVideoUnaVez(tarjetaEl) {
+        if (!tarjetaEl) return;
+        const videoActual = tarjetaEl.querySelector('video[data-video-preview]');
+        if (!videoActual) return;
+
+        document.querySelectorAll('#galeria-selector-multimedia video[data-video-preview]').forEach(vid => {
+            if (vid !== videoActual) {
+                vid.pause();
+                vid.currentTime = 0;
+            }
+        });
+
+        videoActual.loop = false;
+        videoActual.currentTime = 0;
+        const promesaPlay = videoActual.play();
+        if (promesaPlay && typeof promesaPlay.catch === 'function') {
+            promesaPlay.catch(() => {});
+        }
+    }
+
+    function detenerPrevisualizacionVideo(tarjetaEl) {
+        if (!tarjetaEl) return;
+        const videoActual = tarjetaEl.querySelector('video[data-video-preview]');
+        if (!videoActual) return;
+        videoActual.pause();
+        videoActual.currentTime = 0;
+    }
+
+    function poblarYSincronizarMultimediaInicio(matrizMultimedia, urlActualConfig) {
+        const contenedor = document.getElementById('galeria-selector-multimedia');
+        const inputEl = document.getElementById('imagen_o_video_inicio');
+        if (!contenedor || !inputEl) return;
+
+        const imagenes = [];
+        const videos = [];
+
+        const estadoGlobal = window.DATOS_GLOBALES_ADMIN || (typeof DATOS_GLOBALES_ADMIN !== 'undefined' ? DATOS_GLOBALES_ADMIN : {});
+        const fuenteRaw = estadoGlobal && estadoGlobal._raw
+            ? estadoGlobal._raw.multimedia
+            : null;
+
+        if (fuenteRaw && !Array.isArray(fuenteRaw) && typeof fuenteRaw === 'object') {
+            if (Array.isArray(fuenteRaw.imagenes)) {
+                fuenteRaw.imagenes.forEach((u) => {
+                    const limpia = String(u || '').trim();
+                    if (limpia && !imagenes.includes(limpia)) imagenes.push(limpia);
+                });
+            }
+            if (Array.isArray(fuenteRaw.videos)) {
+                fuenteRaw.videos.forEach((u) => {
+                    const limpia = String(u || '').trim();
+                    if (limpia && !videos.includes(limpia)) videos.push(limpia);
+                });
+            }
+        }
+
+        if (imagenes.length === 0 && videos.length === 0 && Array.isArray(matrizMultimedia) && matrizMultimedia.length > 1) {
+            for (let i = 1; i < matrizMultimedia.length; i++) {
+                const tipo = String(matrizMultimedia[i][0] || '').trim().toLowerCase();
+                const url = String(matrizMultimedia[i][1] || '').trim();
+                if (!url) continue;
+
+                if (tipo === 'video') {
+                    if (!videos.includes(url)) videos.push(url);
+                } else {
+                    if (!imagenes.includes(url)) imagenes.push(url);
+                }
+            }
+        }
+
+        let html = '';
+
+        html += `<div class="space-y-2">`;
+        html += `<div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5"><i class="fa-regular fa-image text-sky-400"></i> Imágenes (${imagenes.length})</div>`;
+        if (imagenes.length === 0) {
+            html += `<p class="text-xs text-slate-500">Sin imágenes en Multimedia.</p>`;
+        } else {
+            html += `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">`;
+            imagenes.forEach((url, idx) => {
+                const uEsc = escaparAtributo(url);
+                html += `
+                    <button
+                        type="button"
+                        data-media-url="${uEsc}"
+                        onclick="seleccionarTarjetaMultimedia(this.dataset.mediaUrl)"
+                        class="group text-left rounded-xl border border-cardborder bg-cardbg/90 hover:border-sky-400/70 p-1.5 transition-all focus:outline-none"
+                        title="${uEsc}"
+                    >
+                        <div class="aspect-video w-full rounded-lg overflow-hidden bg-slate-900">
+                            <img src="${uEsc}" alt="Imagen ${idx + 1}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        </div>
+                        <div class="mt-1.5 px-1 flex items-center justify-between text-[11px] text-slate-300">
+                            <span class="font-medium truncate">Imagen ${idx + 1}</span>
+                            <i class="fa-solid fa-check text-sky-400 opacity-0 group-[.border-brandblue]:opacity-100"></i>
+                        </div>
+                    </button>
+                `;
+            });
+            html += `</div>`;
+        }
+        html += `</div>`;
+
+        html += `<div class="space-y-2 pt-2 border-t border-cardborder/70">`;
+        html += `<div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5"><i class="fa-solid fa-video text-purple-400"></i> Videos (${videos.length})</div>`;
+        if (videos.length === 0) {
+            html += `<p class="text-xs text-slate-500">Sin videos en Multimedia.</p>`;
+        } else {
+            html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+            videos.forEach((url) => {
+                const uEsc = escaparAtributo(url);
+                html += `
+                    <button
+                        type="button"
+                        data-media-url="${uEsc}"
+                        onmouseenter="previsualizarVideoUnaVez(this)"
+                        onmouseleave="detenerPrevisualizacionVideo(this)"
+                        onclick="seleccionarTarjetaMultimedia(this.dataset.mediaUrl); previsualizarVideoUnaVez(this);"
+                        class="group text-left rounded-xl border border-cardborder bg-cardbg/90 hover:border-purple-400/70 p-1.5 transition-all focus:outline-none"
+                        title="${uEsc}"
+                    >
+                        <div class="aspect-video w-full rounded-lg overflow-hidden bg-slate-900 relative">
+                            <video src="${uEsc}" data-video-preview muted playsinline preload="metadata" onended="this.currentTime = 0;" class="w-full h-full object-cover"></video>
+                            <span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-brandblue text-white text-xs flex items-center justify-center opacity-0 group-[.border-brandblue]:opacity-100 shadow transition-opacity">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </div>
+                    </button>
+                `;
+            });
+            html += `</div>`;
+        }
+        html += `</div>`;
+
+        contenedor.innerHTML = html;
+
+        const urlReferencia = (urlActualConfig !== undefined && urlActualConfig !== null)
+            ? String(urlActualConfig).trim()
+            : '';
+        inputEl.value = urlReferencia;
+        resaltarTarjetaPorUrl(urlReferencia);
+    }
+
+    function obtenerImagenesMultimediaAdmin() {
+        const estadoAdmin = window.DATOS_GLOBALES_ADMIN || DATOS_GLOBALES_ADMIN || {};
+        const imagenes = [];
+
+        const rawMulti = estadoAdmin._raw && estadoAdmin._raw.multimedia;
+        if (rawMulti && !Array.isArray(rawMulti) && typeof rawMulti === 'object' && Array.isArray(rawMulti.imagenes)) {
+            rawMulti.imagenes.forEach((u) => {
+                const limpia = String(u || '').trim();
+                if (limpia && !imagenes.includes(limpia)) {
+                    imagenes.push(limpia);
+                }
+            });
+        }
+
+        const matrizMulti = estadoAdmin.multimedia;
+        if (Array.isArray(matrizMulti) && matrizMulti.length > 1) {
+            for (let i = 1; i < matrizMulti.length; i++) {
+                const tipo = String(matrizMulti[i][0] || '').trim().toLowerCase();
+                const url = String(matrizMulti[i][1] || '').trim();
+                if (!url) continue;
+                if (tipo !== 'video' && !imagenes.includes(url)) {
+                    imagenes.push(url);
+                }
+            }
+        }
+
+        return imagenes;
+    }
+
+    function resaltarMiniaturaProductoModal(urlActual) {
+        const limpia = String(urlActual || '').trim();
+        const tarjetas = document.querySelectorAll('#galeria-crud-producto-imagenes [data-crud-img-url]');
+        tarjetas.forEach((card) => {
+            const activa = limpia !== '' && card.dataset.crudImgUrl === limpia;
+            card.classList.toggle('border-brandblue', activa);
+            card.classList.toggle('ring-2', activa);
+            card.classList.toggle('ring-brandblue/60', activa);
+            card.classList.toggle('bg-sky-500/10', activa);
+            card.classList.toggle('border-cardborder', !activa);
+        });
+    }
+
+    function seleccionarImagenProductoCRUD(url) {
+        const inputImg = document.getElementById('crud-input-5');
+        if (!inputImg) return;
+        inputImg.value = String(url || '').trim();
+        resaltarMiniaturaProductoModal(inputImg.value);
+    }
+
+    function renderizarSelectorImagenesProductoCRUD(urlInicial = '') {
+        const contSelector = document.getElementById('galeria-crud-producto-imagenes');
+        if (!contSelector) return;
+
+        const imagenes = obtenerImagenesMultimediaAdmin();
+        if (imagenes.length === 0) {
+            contSelector.innerHTML = `<p class="text-[11px] text-slate-500">No hay imágenes cargadas en Multimedia.</p>`;
+            return;
+        }
+
+        let html = `<div class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">`;
+        imagenes.forEach((url, idx) => {
+            const uEsc = escaparAtributo(url);
+            html += `
+                <button
+                    type="button"
+                    data-crud-img-url="${uEsc}"
+                    onclick="seleccionarImagenProductoCRUD(this.dataset.crudImgUrl)"
+                    class="group text-left rounded-lg border border-cardborder bg-cardbg/90 hover:border-sky-400/70 p-1 transition-all focus:outline-none"
+                    title="${uEsc}"
+                >
+                    <div class="aspect-video w-full rounded overflow-hidden bg-slate-900">
+                        <img src="${uEsc}" alt="Imagen ${idx + 1}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                    </div>
+                    <div class="mt-1 px-0.5 flex items-center justify-between text-[10px] text-slate-300">
+                        <span class="truncate">Img ${idx + 1}</span>
+                        <i class="fa-solid fa-check text-sky-400 opacity-0 group-[.border-brandblue]:opacity-100"></i>
+                    </div>
+                </button>
+            `;
+        });
+        html += `</div>`;
+
+        contSelector.innerHTML = html;
+        resaltarMiniaturaProductoModal(urlInicial);
+    }    
+
+    const PALETAS_ADMIN_FALLBACK = {
+        azul_celeste: { label: 'Azul y Celeste (Clásico)', colores: ['#38bdf8', '#2563eb', '#4ade80'] },
+        naranja_pro: { label: 'Naranja y Ámbar', colores: ['#fb923c', '#ea580c', '#fbbf24'] },
+        esmeralda_oscuro: { label: 'Esmeralda y Cian', colores: ['#34d399', '#059669', '#22d3ee'] },
+        violeta_fucsia: { label: 'Violeta y Fucsia', colores: ['#a78bfa', '#7c3aed', '#f472b6'] },
+        rojo_dorado: { label: 'Rojo y Dorado', colores: ['#f87171', '#dc2626', '#facc15'] }
+    };
+
+    function obtenerMapaEsquemasAdmin() {
+        const externo = window.ESQUEMAS_COLOR_PUBLICO;
+        if (externo && typeof externo === 'object') {
+            const mapa = {};
+            Object.entries(externo).forEach(([clave, cfg]) => {
+                mapa[clave] = {
+                    label: cfg.label || clave,
+                    colores: [cfg.primarioTexto, cfg.botonBg, cfg.precioColor].filter(Boolean)
+                };
+            });
+            return mapa;
+        }
+        return PALETAS_ADMIN_FALLBACK;
+    }
+
+    function renderizarRectanguloEsquemaHTML(claveEsquema) {
+        const mapa = obtenerMapaEsquemasAdmin();
+        const item = mapa[claveEsquema] || mapa.azul_celeste || PALETAS_ADMIN_FALLBACK.azul_celeste;
+        const franjas = (item.colores || [])
+            .map(hex => `<span class="flex-1 h-full" style="background-color: ${escaparAtributo(hex)};"></span>`)
+            .join('');
+
+        return `
+            <div
+                class="w-28 h-10 rounded-xl overflow-hidden border border-cardborder flex shadow-inner bg-darkbg"
+                title="${escaparAtributo(item.label)}"
+                aria-label="Vista previa del esquema ${escaparAtributo(item.label)}"
+            >
+                ${franjas}
+            </div>
+        `;
+    }
+
+    function actualizarVistaPreviaEsquema(claveEsquema) {
+        const cont = document.getElementById('previa-esquema-color');
+        if (!cont) return;
+        const valor = claveEsquema || (document.getElementById('esquema_color')?.value || 'azul_celeste');
+        cont.innerHTML = renderizarRectanguloEsquemaHTML(valor);
+    }    
+    actualizarVistaPreviaEsquema(document.getElementById('esquema_color')?.value || 'azul_celeste');
+
+</script>
+
+        </main>
+    </div>
+
+    <script>
+        const TITULOS_VISTAS = {
+            dashboard: 'Dashboard Overview',
+            config: 'Configuración General',
+            planes: 'Gestión de Planes',
+            productos: 'Gestión de Productos',
+            clientes: 'Gestión de Clientes'
+        };
+
+        function mostrarErrorLogin(msg) {
+            const el = document.getElementById('login-error-msg');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        
+        function activarPanelAdmin(usuario) {
+            const loginEl = document.getElementById('pantalla-login-admin');
+            const sidebarEl = document.getElementById('sidebar-admin');
+            const mainEl = document.getElementById('contenedor-principal-admin');
+            const userLabel = document.getElementById('admin-usuario-activo');
+
+            if (loginEl) {
+                loginEl.classList.add('hidden');
+                loginEl.style.display = 'none';
+            }
+            if (sidebarEl) {
+                sidebarEl.classList.remove('hidden');
+                sidebarEl.style.display = 'flex';
+                sidebarEl.style.marginTop = '0';
+                sidebarEl.style.float = 'none';
+                if (window.innerWidth >= 768) sidebarEl.classList.add('md:flex');
+            }
+            if (mainEl) {
+                mainEl.classList.remove('hidden');
+                mainEl.classList.add('flex');
+                mainEl.style.display = 'flex';
+                mainEl.style.marginTop = '0';
+                mainEl.style.float = 'none';
+            }
+            if (userLabel && usuario) userLabel.textContent = usuario;
+
+            if (typeof window.cargarDatosAdmin === 'function') {
+                window.cargarDatosAdmin();
+            }
+            const hashInicial = window.location.hash.replace('#', '');
+            if (hashInicial) {
+                cambiarVistaAdmin(hashInicial);
+            }
+        }
+
+        function aplicarEstadoUIAdminCerrada() {
+            const loginEl = document.getElementById('pantalla-login-admin');
+            const sidebarEl = document.getElementById('sidebar-admin');
+            const mainEl = document.getElementById('contenedor-principal-admin');
+            const passInput = document.getElementById('login-password');
+
+            if (passInput) passInput.value = '';
+            if (sidebarEl) {
+                sidebarEl.classList.add('hidden');
+                sidebarEl.style.display = 'none';
+                sidebarEl.classList.remove('md:flex');
+            }
+            if (mainEl) {
+                mainEl.classList.add('hidden');
+                mainEl.style.display = 'none';
+                mainEl.classList.remove('flex');
+            }
+            if (loginEl) {
+                loginEl.classList.remove('hidden');
+                loginEl.style.display = 'flex';
+            }
+        }
+
+        async function cerrarSesionAdmin() {
+            if (typeof window.cerrarSesionAdminFirebase === 'function') {
+                try {
+                    await window.cerrarSesionAdminFirebase();
+                } catch (e) {
+                    console.error('Error al cerrar sesión:', e);
+                }
+            }
+            aplicarEstadoUIAdminCerrada();
+        }
+
+        async function enviarLoginAdmin(event) {
+            if (event) event.preventDefault();
+
+            const usuarioInput = document.getElementById('login-usuario');
+            const passwordInput = document.getElementById('login-password');
+            const btn = document.getElementById('btn-login-admin');
+            const errorEl = document.getElementById('login-error-msg');
+
+            const usuario = usuarioInput ? usuarioInput.value.trim() : '';
+            const password = passwordInput ? passwordInput.value : '';
+
+            if (errorEl) errorEl.classList.add('hidden');
+            if (!usuario || !password) {
+                mostrarErrorLogin('Completa tu correo y contraseña.');
+                return;
+            }
+
+            if (typeof window.enviarLoginAdminFirebase !== 'function') {
+                mostrarErrorLogin('No se cargó el módulo de autenticación de Firebase.');
+                return;
+            }
+
+            const textoOriginal = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Verificando...</span>';
+            }
+
+            try {
+                const user = await window.enviarLoginAdminFirebase(usuario, password);
+                activarPanelAdmin((user && user.email) || usuario);
+            } catch (err) {
+                mostrarErrorLogin('Credenciales inválidas o error de acceso: ' + (err.message || err));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = textoOriginal || '<i class="fa-solid fa-right-to-bracket"></i><span>Ingresar al Panel</span>';
+                }
+            }
+        }
+
+        function cambiarVistaAdmin(vista, event) {
+            if (event) event.preventDefault();
+
+            document.querySelectorAll('.admin-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById('admin-vista-' + vista);
+            if (target) {
+                target.classList.add('active');
+                window.location.hash = vista;
+            }
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.dataset.vista === vista) {
+                    link.className = "nav-link flex items-center space-x-3 px-3 py-2.5 rounded-xl bg-brandblue text-white font-medium text-sm transition-all shadow-lg shadow-blue-500/20";
+                } else {
+                    link.className = "nav-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 font-medium text-sm transition-all";
+                }
+            });
+
+            const headerTit = document.getElementById('header-vista-titulo');
+            if (headerTit && TITULOS_VISTAS[vista]) {
+                headerTit.innerText = TITULOS_VISTAS[vista];
+            }
+        }
+
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.replace('#', '') || 'dashboard';
+            cambiarVistaAdmin(hash);
+        });
+
+        function mostrarEstadoRecuperacion(msg, esExito) {
+            const el = document.getElementById('login-recuperacion-msg');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = 'text-xs ' + (esExito ? 'text-emerald-400' : 'text-amber-400');
+            el.classList.remove('hidden');
+        }
+
+        async function solicitarResetPasswordAdmin() {
+            const usuarioInput = document.getElementById('login-usuario');
+            const correo = usuarioInput ? usuarioInput.value.trim() : '';
+
+            if (!correo) {
+                mostrarEstadoRecuperacion('Ingresa primero tu correo electrónico en el campo superior.', false);
+                if (usuarioInput) usuarioInput.focus();
+                return;
+            }
+
+            const confirmado = confirm(
+                `¿Enviar un correo para restablecer la contraseña de "${correo}"?`
+            );
+            if (!confirmado) return;
+
+            if (typeof window.enviarResetPasswordFirebase !== 'function') {
+                mostrarEstadoRecuperacion('No se cargó el módulo de autenticación de Firebase.', false);
+                return;
+            }
+
+            const btn = document.getElementById('btn-resetear-password');
+            const textoPrevio = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = 'Enviando...';
+            }
+
+            try {
+                await window.enviarResetPasswordFirebase(correo);
+                mostrarEstadoRecuperacion('Correo de recuperación enviado. Revisa tu bandeja de entrada o spam.', true);
+            } catch (err) {
+                mostrarEstadoRecuperacion('No se pudo enviar el correo: ' + (err.message || err), false);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = textoPrevio;
+                }
+            }
+        }
+    </script>
+<script>
+window.FIREBASE_CONFIG = {"apiKey": "AIzaSyACvL3oFG5bLWBp4ykfkBZoBjjoZlw6nz4", "authDomain": "apps-firebase-7d2b4.firebaseapp.com", "projectId": "apps-firebase-7d2b4"};
+window.ID_SITIO = "prueba_gimnasio_musculacion_estandar";
+window.NICHO_APP = "gimnasio_musculacion";
+window.VERSION_APP = "estandar";
+</script>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyACvL3oFG5bLWBp4ykfkBZoBjjoZlw6nz4",
+  authDomain: "apps-firebase-7d2b4.firebaseapp.com",
+  projectId: "apps-firebase-7d2b4",
+  storageBucket: "apps-firebase-7d2b4.firebasestorage.app",
+  messagingSenderId: "922772700971",
+  appId: "1:922772700971:web:a9cf691d132104889a4f6e"
+};
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  arrayUnion
+} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+const googleProvider = new GoogleAuthProvider();
+
+function obtenerIdSitio() {
+  const id = String(window.ID_SITIO || "").trim();
+  if (!id) {
+    throw new Error("Falta definir window.ID_SITIO en la página del panel admin.");
+  }
+  return id;
+}
+
+function refDocumentoPublico(idSitio) {
+  return doc(db, "sitios", idSitio, "publico", "datos");
+}
+
+function refDocumentoPrivado(idSitio) {
+  return doc(db, "sitios", idSitio, "privado", "datos");
+}
+
+function limpiarCachePublico(idSitio) {
+  try {
+    localStorage.removeItem(`lb_public_${idSitio}`);
+  } catch (e) {}
+}
+
+function matrizAObjetosEntidad(matriz, claves) {
+  if (!Array.isArray(matriz) || matriz.length <= 1) return [];
+  const salida = [];
+  for (let i = 1; i < matriz.length; i++) {
+    const fila = matriz[i];
+    if (!Array.isArray(fila) || fila.every((c) => !String(c ?? "").trim())) continue;
+    const obj = {};
+    claves.forEach((clave, idx) => {
+      obj[clave] = fila[idx] !== undefined ? String(fila[idx]).trim() : "";
+    });
+    salida.push(obj);
+  }
+  return salida;
+}
+
+function objetosAMatrizEntidad(items, claves, encabezados) {
+  const matriz = [encabezados];
+  if (!Array.isArray(items)) return matriz;
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    matriz.push(claves.map((c) => item[c] ?? ""));
+  }
+  return matriz;
+}
+
+async function leerEstadoCompletoFirestore(idSitio) {
+  const userActual = auth.currentUser;
+  const autorizado = await _verificarAdminDeSitio(userActual, idSitio);
+  if (!autorizado) {
+    throw new Error("Acceso denegado: el usuario actual no es el administrador de este sitio.");
+  }
+
+  const [snapPub, snapPriv] = await Promise.all([
+    getDoc(refDocumentoPublico(idSitio)),
+    getDoc(refDocumentoPrivado(idSitio))
+  ]);
+
+  const pubData = snapPub.exists() ? snapPub.data() : {};
+  const privData = snapPriv.exists() ? snapPriv.data() : {};
+
+  const config = pubData.config && typeof pubData.config === "object" ? pubData.config : {};
+  const planesArr = Array.isArray(pubData.planes) ? pubData.planes : [];
+  const productosArr = Array.isArray(pubData.productos) ? pubData.productos : [];
+  const galeriaArr = Array.isArray(pubData.galeria) ? pubData.galeria : [];
+  const multimediaRaw = pubData.multimedia && typeof pubData.multimedia === "object"
+    ? pubData.multimedia
+    : { imagenes: [], videos: [] };
+  const multimediaArr = Array.isArray(multimediaRaw) ? multimediaRaw : [];
+  const clientesArr = Array.isArray(privData.clientes) ? privData.clientes : [];
+
+  const planesMatriz = objetosAMatrizEntidad(
+    planesArr,
+    ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"],
+    ["ID Plan", "Nombre del Plan", "Precio", "Duración (Días)", "Descripción"]
+  );
+
+  const productosMatriz = objetosAMatrizEntidad(
+    productosArr,
+    ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"],
+    ["Código", "Nombre", "Precio", "Categoría", "Descripción", "url_imagen"]
+  );
+
+  const galeriaMatriz = objetosAMatrizEntidad(
+    galeriaArr,
+    ["id", "url_imagen", "comentario"],
+    ["ID", "URL Imagen", "Comentario / Título"]
+  );
+
+  const multimediaMatriz = objetosAMatrizEntidad(
+    multimediaArr,
+    ["tipo", "url"],
+    ["tipo", "url"]
+  );
+
+  const clientesMatriz = objetosAMatrizEntidad(
+    clientesArr,
+    ["id", "nombre", "telefono", "plan_actual", "vencimiento"],
+    ["ID Cliente", "Nombre", "Teléfono", "Plan Actual", "Vencimiento"]
+  );
+
+  return {
+    config,
+    planes: planesMatriz,
+    productos: productosMatriz,
+    galeria: galeriaMatriz,
+    multimedia: multimediaMatriz,
+    clientes: clientesMatriz,
+    _raw: {
+      planes: planesArr,
+      productos: productosArr,
+      galeria: galeriaArr,
+      multimedia: multimediaRaw,
+      clientes: clientesArr
+    }
+  };
+}
+
+
+// --- AUTENTICACIÓN ---
+
+window.enviarLoginAdminFirebase = async function(email, password) {
+  const cred = await signInWithEmailAndPassword(auth, email, password);
+  return cred.user;
+};
+
+window.loginAdminConGoogle = async function() {
+  const statusEl = document.getElementById("login-error-msg");
+  if (statusEl) statusEl.classList.add("hidden");
+  try {
+    const cred = await signInWithPopup(auth, googleProvider);
+    const idSitio = obtenerIdSitio();
+    const autorizado = await _verificarAdminDeSitio(cred.user, idSitio);
+    if (!autorizado) {
+      await signOut(auth);
+      if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
+        window.aplicarEstadoUIAdminCerrada();
+      }
+      if (typeof window.mostrarErrorLogin === "function") {
+        window.mostrarErrorLogin("Esta cuenta no está autorizada para administrar este sitio.");
+      }
+      return;
+    }
+
+    if (typeof window.activarPanelAdmin === "function") {
+      window.activarPanelAdmin(cred.user.email || cred.user.displayName || "Administrador");
+    }
+  } catch (err) {
+    if (typeof window.mostrarErrorLogin === "function") {
+      window.mostrarErrorLogin("No se pudo iniciar sesión con Google: " + (err.message || err));
+    }
+  }
+};
+
+
+window.enviarResetPasswordFirebase = async function(email) {
+  await sendPasswordResetEmail(auth, email);
+};
+
+window.cerrarSesionAdminFirebase = async function() {
+  await signOut(auth);
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
+      window.aplicarEstadoUIAdminCerrada();
+    }
+    return;
+  }
+
+  try {
+    const idSitio = obtenerIdSitio();
+    const autorizado = await _verificarAdminDeSitio(user, idSitio);
+    if (!autorizado) {
+      await signOut(auth);
+      if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
+        window.aplicarEstadoUIAdminCerrada();
+      }
+      if (typeof window.mostrarErrorLogin === "function") {
+        window.mostrarErrorLogin("Esta cuenta no está autorizada para administrar este sitio.");
+      }
+      return;
+    }
+
+    if (typeof window.activarPanelAdmin === "function") {
+      window.activarPanelAdmin(user.email || user.displayName || "Administrador");
+    }
+  } catch (err) {
+    await signOut(auth);
+    if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
+      window.aplicarEstadoUIAdminCerrada();
+    }
+    if (typeof window.mostrarErrorLogin === "function") {
+      window.mostrarErrorLogin("No se pudo verificar el permiso del sitio: " + (err.message || err));
+    }
+  }
+});
+
+
+// --- CARGA Y GUARDADO EN FIRESTORE ---
+
+window.cargarDatosAdmin = async function() {
+  const statusEl = document.getElementById("status-sync");
+  if (statusEl) {
+    statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sincronizando...';
+  }
+
+  try {
+    const idSitio = obtenerIdSitio();
+    const data = await leerEstadoCompletoFirestore(idSitio);
+    window.DATOS_GLOBALES_ADMIN = data;
+    if (typeof window.renderizarTodoAdmin === "function") {
+      window.renderizarTodoAdmin(data);
+    }
+    if (statusEl) {
+      statusEl.innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> Sincronizado';
+    }
+  } catch (err) {
+    console.error("[Firestore Admin] Error al obtener datos:", {
+      idSitio: window.ID_SITIO,
+      error: err
+    });
+    if (statusEl) {
+      statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Error';
+    }
+  }
+};
+
+window.guardarConfiguracionSheet = async function(configObj) {
+  const idSitio = obtenerIdSitio();
+  const actual = window.DATOS_GLOBALES_ADMIN || {};
+  const configFusionada = {
+    ...(actual.config || {}),
+    ...configObj
+  };
+
+  const payloadPublico = {
+    config: configFusionada,
+    planes: actual._raw?.planes || matrizAObjetosEntidad(actual.planes, ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"]),
+    productos: actual._raw?.productos || matrizAObjetosEntidad(actual.productos, ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"]),
+    galeria: actual._raw?.galeria || matrizAObjetosEntidad(actual.galeria, ["id", "url_imagen", "comentario"]),
+    multimedia: actual._raw?.multimedia || matrizAObjetosEntidad(actual.multimedia, ["tipo", "url"])
+  };
+
+  await setDoc(refDocumentoPublico(idSitio), payloadPublico, { merge: true });
+  limpiarCachePublico(idSitio);
+  await window.cargarDatosAdmin();
+  alert("Configuración guardada en Firestore.");
+};
+
+
+window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, datosFila) {
+  try {
+    const idSitio = obtenerIdSitio();
+    const actual = window.DATOS_GLOBALES_ADMIN || {};
+
+    if (hoja === "Clientes") {
+      const camposClientes = ["id", "nombre", "telefono", "plan_actual", "vencimiento"];
+      const listaClientes = Array.isArray(actual._raw?.clientes)
+        ? [...actual._raw.clientes]
+        : matrizAObjetosEntidad(actual.clientes, camposClientes);
+
+      const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
+
+      if (accion === "crear") {
+        const nuevoCliente = {};
+        camposClientes.forEach((c, idx) => { nuevoCliente[c] = datosFila[idx] ?? ""; });
+        listaClientes.push(nuevoCliente);
+      } else if (accion === "editar" && indiceItem >= 0 && indiceItem < listaClientes.length) {
+        const editadoCliente = {};
+        camposClientes.forEach((c, idx) => { editadoCliente[c] = datosFila[idx] ?? ""; });
+        listaClientes[indiceItem] = editadoCliente;
+      } else if (accion === "eliminar" && indiceItem >= 0 && indiceItem < listaClientes.length) {
+        listaClientes.splice(indiceItem, 1);
+      }
+
+      await setDoc(refDocumentoPrivado(idSitio), { clientes: listaClientes }, { merge: true });
+      if (typeof window.cerrarModalCRUD === "function") window.cerrarModalCRUD();
+      await window.cargarDatosAdmin();
+      return;
+    }
+
+    // Planes o Productos -> viven en el documento público del sitio
+    const claveLower = String(hoja || "").trim().toLowerCase();
+    if (claveLower !== "planes" && claveLower !== "productos") {
+      throw new Error(`Hoja no soportada en documento público: ${hoja}`);
+    }
+
+    const campos = claveLower === "planes"
+      ? ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"]
+      : ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"];
+
+    const listaActual = Array.isArray(actual._raw?.[claveLower])
+      ? [...actual._raw[claveLower]]
+      : matrizAObjetosEntidad(actual[claveLower], campos);
+
+    const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
+
+    if (accion === "crear") {
+      const nuevoObj = {};
+      campos.forEach((c, idx) => { nuevoObj[c] = datosFila[idx] ?? ""; });
+      listaActual.push(nuevoObj);
+    } else if (accion === "editar" && indiceItem >= 0 && indiceItem < listaActual.length) {
+      const previo = listaActual[indiceItem] && typeof listaActual[indiceItem] === "object"
+        ? listaActual[indiceItem]
+        : {};
+      const editadoObj = { ...previo };
+      campos.forEach((c, idx) => {
+        if (datosFila[idx] !== undefined) {
+          editadoObj[c] = datosFila[idx];
+        }
+      });
+      listaActual[indiceItem] = editadoObj;
+    } else if (accion === "eliminar" && indiceItem >= 0 && indiceItem < listaActual.length) {
+      listaActual.splice(indiceItem, 1);
+    }
+
+    await setDoc(refDocumentoPublico(idSitio), { [claveLower]: listaActual }, { merge: true });
+    limpiarCachePublico(idSitio);
+    if (typeof window.cerrarModalCRUD === "function") window.cerrarModalCRUD();
+    await window.cargarDatosAdmin();
+  } catch (err) {
+    console.error("[Firestore Admin] Error en gestionarRegistroSheet:", {
+      idSitio: window.ID_SITIO,
+      hoja,
+      accion,
+      filaSheetIndex,
+      datosFila,
+      error: err
+    });
+    throw err;
+  }
+};
+
+
+window.agregarImagenMultimediaFirestore = async function(url) {
+  const urlLimpia = String(url || "").trim();
+  if (!urlLimpia) {
+    throw new Error("La URL de la imagen está vacía.");
+  }
+
+  const idSitio = obtenerIdSitio();
+  await setDoc(
+    refDocumentoPublico(idSitio),
+    {
+      multimedia: {
+        imagenes: arrayUnion(urlLimpia)
+      }
+    },
+    { merge: true }
+  );
+
+  limpiarCachePublico(idSitio);
+};
+
+async function _verificarAdminDeSitio(user, idSitio) {
+  if (!user) return false;
+  const emailUsuario = String(user.email || "").trim().toLowerCase();
+  const uidUsuario = String(user.uid || "").trim();
+
+  const snapSitio = await getDoc(doc(db, "sitios", idSitio));
+  if (!snapSitio.exists()) {
+    return false;
+  }
+
+  const sitioData = snapSitio.data() || {};
+  const adminEmail = String(sitioData.admin_email || "").trim().toLowerCase();
+  const adminUid = String(sitioData.admin_uid || "").trim();
+
+  if (adminUid && uidUsuario && uidUsuario === adminUid) {
+    return true;
+  }
+  if (adminEmail && emailUsuario && emailUsuario === adminEmail) {
+    return true;
+  }
+  return false;
+}
+
+
+const ESQUEMAS_COLOR_PUBLICO = {
+  azul_celeste: {
+    label: "Azul y Celeste (Clásico)",
+    primarioTexto: "#38bdf8",
+    botonBg: "#2563eb",
+    botonHover: "#3b82f6",
+    botonSombra: "rgba(37, 99, 235, 0.3)",
+    precioColor: "#4ade80"
+  },
+  naranja_pro: {
+    label: "Naranja y Ámbar",
+    primarioTexto: "#fb923c",
+    botonBg: "#ea580c",
+    botonHover: "#f97316",
+    botonSombra: "rgba(234, 88, 12, 0.3)",
+    precioColor: "#fbbf24"
+  },
+  esmeralda_oscuro: {
+    label: "Esmeralda y Cian",
+    primarioTexto: "#34d399",
+    botonBg: "#059669",
+    botonHover: "#10b981",
+    botonSombra: "rgba(5, 150, 105, 0.3)",
+    precioColor: "#22d3ee"
+  },
+  violeta_fucsia: {
+    label: "Violeta y Fucsia",
+    primarioTexto: "#a78bfa",
+    botonBg: "#7c3aed",
+    botonHover: "#8b5cf6",
+    botonSombra: "rgba(124, 58, 237, 0.3)",
+    precioColor: "#f472b6"
+  },
+  rojo_dorado: {
+    label: "Rojo y Dorado",
+    primarioTexto: "#f87171",
+    botonBg: "#dc2626",
+    botonHover: "#ef4444",
+    botonSombra: "rgba(220, 38, 38, 0.3)",
+    precioColor: "#facc15"
+  }
+};
+window.ESQUEMAS_COLOR_PUBLICO = ESQUEMAS_COLOR_PUBLICO;
+
+</script>
+</body>
+</html>
