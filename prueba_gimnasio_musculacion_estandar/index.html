@@ -559,11 +559,18 @@
         agregarSiguienteBloque();
 
         if (indiceActual < productosValidos.length && 'IntersectionObserver' in window) {
+            let usuarioHizoScroll = false;
+            const marcarScroll = () => { usuarioHizoScroll = true; };
+            window.addEventListener('scroll', marcarScroll, { passive: true, once: true });
+            window.addEventListener('wheel', marcarScroll, { passive: true, once: true });
+            window.addEventListener('touchmove', marcarScroll, { passive: true, once: true });
+
             __observerProductos = new IntersectionObserver((entries) => {
+                if (!usuarioHizoScroll) return;
                 if (entries.some((entry) => entry.isIntersecting)) {
                     agregarSiguienteBloque();
                 }
-            }, { rootMargin: '250px' });
+            }, { rootMargin: '0px' });
 
             __observerProductos.observe(centinela);
         } else {
