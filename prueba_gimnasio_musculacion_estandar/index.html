@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #0f172a; color: #f8fafc; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background: #1e293b; border-bottom: 1px solid #334155; }
+        main { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 40px 20px; }
+        footer { background: #1e293b; text-align: center; padding: 20px; border-top: 1px solid #334155; color: #94a3b8; font-size: 0.9rem; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+    <style>
+        #preloader-inicio {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background-color: #0f172a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        #preloader-inicio.oculto {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .spinner-css {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 4px solid rgba(56, 189, 248, 0.2);
+            border-top-color: #38bdf8;
+            animation: giro-preloader 0.85s linear infinite;
+            will-change: transform;
+        }
+        @keyframes giro-preloader {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+
+    <div id="preloader-inicio" aria-live="polite">
+        <div class="spinner-css"></div>
+    </div>
+
+    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <h1 id="app-titulo" class="text-xl sm:text-2xl font-bold text-sky-400 m-0">Portal de Clientes</h1>
+            </div>
+
+            <nav id="menu-navegacion" class="hidden md:flex items-center gap-6"></nav>
+
+            <div class="md:hidden flex items-center">
+                <button id="menu-btn" aria-label="Abrir menú" class="text-slate-300 hover:text-white focus:outline-none p-2 rounded-lg bg-slate-700/50">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-800 border-t border-slate-700 px-4 pt-3 pb-4 space-y-2"></div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <section id="vista-inicio" class="view-section active space-y-6">
+            <div class="portal-cliente-gimnasio space-y-8">
+    <div id="hero-inicio-contenedor" class="relative w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-800/90 shadow-2xl min-h-[260px] sm:min-h-[320px] md:min-h-[380px] flex items-center">
+        <div id="hero-inicio-media" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/30 pointer-events-none"></div>
+        <div class="relative z-10 w-full max-w-3xl text-left px-6 py-10 sm:px-12 sm:py-14 md:px-16 md:py-16 space-y-4">
+            <h2 id="pub-nombre" class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight text-blue-400 drop-shadow-md">
+            </h2>
+            <p id="pub-eslogan" class="text-base sm:text-xl md:text-2xl text-slate-200 font-normal leading-relaxed max-w-2xl drop-shadow">
+            </p>
+        </div>
+    </div>
+
+    <div id="contenedor-planes" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6"></div>
+
+<script>
+    if (document.getElementById('contenedor-planes') && window.SPINNER_HTML) {
+        document.getElementById('contenedor-planes').innerHTML = window.SPINNER_HTML;
+    }
+
+    window.renderizarNicho = function(data) {
+        const container = document.getElementById('contenedor-planes');
+        if (!container) return;
+
+        const datos = data || window.__ULTIMOS_DATOS_PUBLICOS__ || {};
+        if (!Array.isArray(datos.planes) || datos.planes.length <= 1) {
+            container.innerHTML = `<p class="col-span-3 text-center text-slate-400">No hay planes configurados actualmente.</p>`;
+            return;
+        }
+
+        container.innerHTML = '';
+        for (let i = 1; i < datos.planes.length; i++) {
+            const fila = datos.planes[i];
+            if (!Array.isArray(fila)) continue;
+
+            const idPlan = fila[0];
+            const nombrePlan = fila[1] || fila[5];
+            const precio = fila[2];
+            const duracion = fila[3];
+            const desc = fila[4];
+
+            if (nombrePlan) {
+                const mensaje = `Hola, quiero inscribirme al plan ${nombrePlan}`;
+                const enlaceAccion = (typeof window.construirEnlaceDerivacion === 'function')
+                    ? window.construirEnlaceDerivacion(datos.config, `Inscripción plan: ${nombrePlan}`, mensaje)
+                    : `https://wa.me/${datos.config && datos.config.contacto_wa ? datos.config.contacto_wa : ''}?text=${encodeURIComponent(mensaje)}`;
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between shadow-xl";
+                card.innerHTML = `
+                    <div>
+                        <span class="pub-badge" style="font-size: 0.8rem; background: #334155; padding: 3px 8px; border-radius: 4px; color: #38bdf8;">${duracion || '30'} Días</span>
+                        <h3 class="text-xl font-bold text-white mt-3 mb-2">${nombrePlan}</h3>
+                        <p class="pub-precio text-3xl font-extrabold text-green-400 mb-4">$ ${precio}</p>
+                        <p class="text-slate-300 text-sm mb-6">${desc || ''}</p>
+                    </div>
+                    <a href="${enlaceAccion}" target="_blank" rel="noopener noreferrer" class="pub-btn-accion w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-xl text-center transition-all shadow-lg shadow-blue-600/30">
+                        Inscribirme
+                    </a>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        if (datos.config && typeof window.aplicarEsquemaPublico === 'function') {
+            window.aplicarEsquemaPublico(datos.config.esquema_color || 'azul_celeste');
+        }
+    };
+
+    if (window.__ULTIMOS_DATOS_PUBLICOS__) {
+        window.renderizarNicho(window.__ULTIMOS_DATOS_PUBLICOS__);
+    }
+</script>
+</div>
+
+        </section>
+
+        <section id="vista-productos" class="view-section space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="pub-titulo-seccion text-3xl font-extrabold text-sky-400">Nuestros Productos</h2>
+                <p class="text-slate-400">Explora nuestro catálogo de artículos y suplementos:</p>
+            </div>
+            <div id="contenedor-productos" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6"></div>
+        </section>
+
+        <section id="vista-galeria" class="view-section space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="pub-titulo-seccion text-3xl font-extrabold text-sky-400">Galería</h2>
+                <p class="text-slate-400">Conoce nuestras instalaciones y espacios:</p>
+            </div>
+            <div id="contenedor-galeria" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-6"></div>
+        </section>
+
+        <section id="seccion-ubicacion-publica" class="hidden mt-12 bg-slate-800/80 border border-slate-700 rounded-2xl p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-700 pb-3">
+                <h2 class="pub-titulo-seccion text-xl font-bold text-sky-400">Ubicación y Horarios</h2>
+                <a id="pub-mapa-enlace" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold text-sky-400 hover:text-sky-300 underline">
+                    Abrir en Google Maps
+                </a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div class="space-y-2 text-sm text-slate-300">
+                    <p id="pub-direccion-wrap" class="hidden"><strong class="text-slate-100">Dirección:</strong> <span id="pub-direccion"></span></p>
+                    <p id="pub-horarios-wrap" class="hidden"><strong class="text-slate-100">Horarios:</strong> <span id="pub-horarios"></span></p>
+                </div>
+                <div id="pub-mapa-embed-wrap" class="hidden w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-900 aspect-video">
+                    <iframe id="pub-mapa-embed" src="" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 border-t border-slate-700 text-center py-6 text-slate-400 text-sm">
+        <p id="footer-texto">&copy; 2026 - Todos los derechos reservados.</p>
+    </footer>
+
+<script>
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    }
+
+    window.SPINNER_HTML = `
+        <div class="col-span-3 text-center py-16 flex flex-col items-center justify-center space-y-4">
+            <svg class="animate-spin h-8 w-8 text-sky-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p class="text-slate-400 text-sm font-medium">Cargando contenido...</p>
+        </div>
+    `;
+
+    if (document.getElementById('contenedor-productos')) document.getElementById('contenedor-productos').innerHTML = window.SPINNER_HTML;
+    if (document.getElementById('contenedor-galeria')) document.getElementById('contenedor-galeria').innerHTML = window.SPINNER_HTML;
+
+    window.construirEnlaceDerivacion = function(config, asunto, mensaje) {
+        const wa = String((config && config.contacto_wa) || window.CONTACTO_WA || '').replace(/\D/g, '');
+        const email = String((config && config.contacto_email) || window.CONTACTO_EMAIL || '').trim();
+        const texto = String(mensaje || asunto || 'Hola, quiero hacer una consulta');
+
+        if (wa) {
+            return `https://wa.me/${wa}?text=${encodeURIComponent(texto)}`;
+        }
+        if (email) {
+            return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(asunto || 'Consulta web')}&body=${encodeURIComponent(texto)}`;
+        }
+        return '#';
+    };
+
+    function cambiarVista(nombreVista) {
+        if (nombreVista === 'seccion-ubicacion-publica') return;
+        document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+        const target = document.getElementById(`vista-${nombreVista}`);
+        if (target) {
+            target.classList.add('active');
+            window.location.hash = nombreVista;
+        }
+        if (mobileMenu) mobileMenu.classList.add('hidden');
+        window.scrollTo(0, 0);
+    }
+
+    function irAUbicacion(event) {
+        if (event) event.preventDefault();
+        if (mobileMenu) mobileMenu.classList.add('hidden');
+        const secUbicacion = document.getElementById('seccion-ubicacion-publica');
+        if (secUbicacion && !secUbicacion.classList.contains('hidden')) {
+            secUbicacion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    window.addEventListener('hashchange', () => {
+        const hash = window.location.hash.replace('#', '') || 'inicio';
+        cambiarVista(hash);
+    });
+
+    function procesarConfiguracion(config) {
+        if (!config) return;
+
+        const appTitulo = document.getElementById('app-titulo');
+        if (config.app_nombre && appTitulo) appTitulo.innerText = config.app_nombre;
+
+        const footerTexto = document.getElementById('footer-texto');
+        if (config.footer_texto && footerTexto) footerTexto.innerHTML = config.footer_texto;
+
+        const pubNombre = document.getElementById('pub-nombre');
+        if (config.pub_nombre && pubNombre) pubNombre.innerText = config.pub_nombre;
+
+        const pubEslogan = document.getElementById('pub-eslogan');
+        if (config.pub_eslogan && pubEslogan) pubEslogan.innerText = config.pub_eslogan;
+
+        const primeraImagenMultimedia = (
+            window.__ULTIMOS_DATOS_PUBLICOS__ &&
+            window.__ULTIMOS_DATOS_PUBLICOS__.multimedia &&
+            Array.isArray(window.__ULTIMOS_DATOS_PUBLICOS__.multimedia.imagenes) &&
+            window.__ULTIMOS_DATOS_PUBLICOS__.multimedia.imagenes.length > 0
+        )
+            ? String(window.__ULTIMOS_DATOS_PUBLICOS__.multimedia.imagenes[0] || '').trim()
+            : '';
+
+        const mediaInicioUrl = (config.imagen_o_video_inicio && String(config.imagen_o_video_inicio).trim())
+            ? String(config.imagen_o_video_inicio).trim()
+            : (primeraImagenMultimedia || 'https://res.cloudinary.com/kq3gabd9/video/upload/v1795386181/gym_vid_5.mp4');
+        if (typeof renderizarMediaInicio === 'function') {
+            renderizarMediaInicio(mediaInicioUrl);
+        }
+
+        const secUbicacion = document.getElementById('seccion-ubicacion-publica');
+        const dirWrap = document.getElementById('pub-direccion-wrap');
+        const dirEl = document.getElementById('pub-direccion');
+        const horWrap = document.getElementById('pub-horarios-wrap');
+        const horEl = document.getElementById('pub-horarios');
+        const linkMapa = document.getElementById('pub-mapa-enlace');
+        const embedWrap = document.getElementById('pub-mapa-embed-wrap');
+        const embedIframe = document.getElementById('pub-mapa-embed');
+
+        let tieneAlgoUbicacion = false;
+
+        if (dirEl && dirWrap) {
+            if (config.direccion_texto && String(config.direccion_texto).trim()) {
+                dirEl.innerText = String(config.direccion_texto).trim();
+                dirWrap.classList.remove('hidden');
+                tieneAlgoUbicacion = true;
+            } else {
+                dirEl.innerText = '';
+                dirWrap.classList.add('hidden');
+            }
+        }
+
+        if (horEl && horWrap) {
+            if (config.horarios_texto && String(config.horarios_texto).trim()) {
+                horEl.innerText = String(config.horarios_texto).trim();
+                horWrap.classList.remove('hidden');
+                tieneAlgoUbicacion = true;
+            } else {
+                horEl.innerText = '';
+                horWrap.classList.add('hidden');
+            }
+        }
+
+        if (linkMapa) {
+            if (config.mapa_url && /^https?:\/\//i.test(String(config.mapa_url).trim())) {
+                linkMapa.href = String(config.mapa_url).trim();
+                linkMapa.classList.remove('hidden');
+                tieneAlgoUbicacion = true;
+            } else {
+                linkMapa.href = '#';
+                linkMapa.classList.add('hidden');
+            }
+        }
+
+        if (embedIframe && embedWrap) {
+            if (config.mapa_embed_url && /^https?:\/\//i.test(String(config.mapa_embed_url).trim())) {
+                embedIframe.src = String(config.mapa_embed_url).trim();
+                embedWrap.classList.remove('hidden');
+                tieneAlgoUbicacion = true;
+            } else {
+                embedIframe.src = '';
+                embedWrap.classList.add('hidden');
+            }
+        }
+
+        if (secUbicacion) {
+            secUbicacion.classList.toggle('hidden', !tieneAlgoUbicacion);
+        }
+
+        const navEscritorio = document.getElementById('menu-navegacion');
+        const menuMovil = document.getElementById('mobile-menu');
+
+        let linksEscritorio = `<a href="#inicio" onclick="cambiarVista('inicio')" class="text-slate-300 hover:text-sky-400 font-medium transition-colors">Inicio</a>`;
+        let linksMovil = `<a href="#inicio" onclick="cambiarVista('inicio')" class="block py-2 px-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-sky-400 font-medium transition-colors">Inicio</a>`;
+
+        linksEscritorio += `<a href="#productos" onclick="cambiarVista('productos')" class="text-slate-300 hover:text-sky-400 font-medium transition-colors">Productos</a>`;
+        linksMovil += `<a href="#productos" onclick="cambiarVista('productos')" class="block py-2 px-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-sky-400 font-medium transition-colors">Productos</a>`;
+
+        linksEscritorio += `<a href="#galeria" onclick="cambiarVista('galeria')" class="text-slate-300 hover:text-sky-400 font-medium transition-colors">Galería</a>`;
+        linksMovil += `<a href="#galeria" onclick="cambiarVista('galeria')" class="block py-2 px-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-sky-400 font-medium transition-colors">Galería</a>`;
+
+        const htmlUbicacionEscritorio = tieneAlgoUbicacion
+            ? `<a href="#seccion-ubicacion-publica" onclick="irAUbicacion(event)" class="text-slate-300 hover:text-sky-400 font-medium transition-colors">Ubicación</a>`
+            : '';
+        const htmlUbicacionMovil = tieneAlgoUbicacion
+            ? `<a href="#seccion-ubicacion-publica" onclick="irAUbicacion(event)" class="block py-2 px-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-sky-400 font-medium transition-colors">Ubicación</a>`
+            : '';
+
+        let ubicacionInsertada = false;
+
+        for (let i = 1; i <= 5; i++) {
+            let textoLink = config[`link_${i}_texto`];
+            let urlLink = config[`link_${i}_url`];
+            if (textoLink && String(textoLink).trim() !== '') {
+                let textoLimpio = String(textoLink).trim();
+                let destino = (urlLink && String(urlLink).trim() !== '') ? String(urlLink).trim() : '#';
+                if (destino.includes('view=productos') || destino.includes('view=galeria') || destino.includes('view=public')) continue;
+
+                if (!ubicacionInsertada && textoLimpio.toLowerCase() === 'contacto') {
+                    linksEscritorio += htmlUbicacionEscritorio;
+                    linksMovil += htmlUbicacionMovil;
+                    ubicacionInsertada = true;
+                }
+
+                let esExterno = destino.startsWith('http') || destino.startsWith('mailto:');
+                let targetAttr = esExterno ? 'target="_blank" rel="noopener noreferrer"' : '';
+                linksEscritorio += `<a href="${destino}" ${targetAttr} class="text-slate-300 hover:text-sky-400 font-medium transition-colors">${textoLimpio}</a>`;
+                linksMovil += `<a href="${destino}" ${targetAttr} class="block py-2 px-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-sky-400 font-medium transition-colors">${textoLimpio}</a>`;
+            }
+        }
+
+        if (!ubicacionInsertada) {
+            linksEscritorio += htmlUbicacionEscritorio;
+            linksMovil += htmlUbicacionMovil;
+        }
+
+        if (navEscritorio) navEscritorio.innerHTML = linksEscritorio;
+        if (menuMovil) menuMovil.innerHTML = linksMovil;
+
+        const ESQUEMAS_RESPALDO = {
+            azul_celeste: {
+                primarioTexto: '#38bdf8',
+                botonBg: '#2563eb',
+                botonHover: '#3b82f6',
+                botonSombra: 'rgba(37, 99, 235, 0.3)',
+                precioColor: '#4ade80'
+            },
+            naranja_pro: {
+                primarioTexto: '#fb923c',
+                botonBg: '#ea580c',
+                botonHover: '#f97316',
+                botonSombra: 'rgba(234, 88, 12, 0.3)',
+                precioColor: '#fbbf24'
+            },
+            esmeralda_oscuro: {
+                primarioTexto: '#34d399',
+                botonBg: '#059669',
+                botonHover: '#10b981',
+                botonSombra: 'rgba(5, 150, 105, 0.3)',
+                precioColor: '#22d3ee'
+            },
+            violeta_fucsia: {
+                primarioTexto: '#a78bfa',
+                botonBg: '#7c3aed',
+                botonHover: '#8b5cf6',
+                botonSombra: 'rgba(124, 58, 237, 0.3)',
+                precioColor: '#f472b6'
+            },
+            rojo_dorado: {
+                primarioTexto: '#f87171',
+                botonBg: '#dc2626',
+                botonHover: '#ef4444',
+                botonSombra: 'rgba(220, 38, 38, 0.3)',
+                precioColor: '#facc15'
+            }
+        };
+
+        window.aplicarEsquemaPublico = function(nombreEsquema) {
+            const catalogo = window.ESQUEMAS_COLOR_PUBLICO || ESQUEMAS_RESPALDO;
+            const esquema = catalogo[nombreEsquema] || catalogo.azul_celeste || ESQUEMAS_RESPALDO.azul_celeste;
+
+            const tituloAppEl = document.getElementById('app-titulo');
+            if (tituloAppEl) tituloAppEl.style.color = esquema.primarioTexto;
+
+            const pubNombreEl = document.getElementById('pub-nombre');
+            if (pubNombreEl) pubNombreEl.style.color = esquema.primarioTexto;
+
+            const linkMapaEl = document.getElementById('pub-mapa-enlace');
+            if (linkMapaEl) linkMapaEl.style.color = esquema.primarioTexto;
+
+            document.querySelectorAll('.pub-titulo-seccion').forEach(el => {
+                el.style.color = esquema.primarioTexto;
+            });
+
+            document.querySelectorAll('.pub-badge').forEach(badge => {
+                badge.style.color = esquema.primarioTexto;
+            });
+
+            document.querySelectorAll('.pub-precio').forEach(precio => {
+                precio.style.color = esquema.precioColor;
+            });
+
+            document.querySelectorAll('.pub-btn-accion').forEach(btn => {
+                btn.style.backgroundColor = esquema.botonBg;
+                btn.style.boxShadow = `0 10px 15px -3px ${esquema.botonSombra}`;
+                btn.onmouseenter = () => { btn.style.backgroundColor = esquema.botonHover; };
+                btn.onmouseleave = () => { btn.style.backgroundColor = esquema.botonBg; };
+            });
+        };
+
+        window.aplicarEsquemaPublico(config.esquema_color || 'azul_celeste');
+    }
+
+
+    function renderizarProductos(data) {
+        const container = document.getElementById('contenedor-productos');
+        if (!container) return;
+        if (!data.productos || data.productos.length <= 1) {
+            container.innerHTML = `<p class="col-span-3 text-center text-slate-400">No hay productos configurados actualmente.</p>`;
+            return;
+        }
+        container.innerHTML = '';
+        for (let i = 1; i < data.productos.length; i++) {
+            let [codigo, nombreProd, precio, categoria, desc, urlImagen] = data.productos[i];
+            if (nombreProd) {
+                const enlaceAccion = window.construirEnlaceDerivacion(
+                    data.config,
+                    `Consulta producto: ${nombreProd}`,
+                    `Hola, quiero consultar/comprar el producto ${nombreProd}`
+                );
+                const imgLimpia = urlImagen ? String(urlImagen).trim() : '';
+                const bloqueImagen = imgLimpia
+                    ? `<div class="w-full h-44 rounded-xl overflow-hidden bg-slate-900 mb-4 border border-slate-700/70">
+                           <img src="${imgLimpia}" alt="${nombreProd}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                       </div>`
+                    : '';
+
+                let card = document.createElement('div');
+                card.className = "bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between shadow-xl";
+                card.innerHTML = `
+                    <div>
+                        ${bloqueImagen}
+                        <span class="pub-badge" style="font-size: 0.8rem; background: #334155; padding: 3px 8px; border-radius: 4px; color: #38bdf8;">${categoria || 'General'}</span>
+                        <h3 class="text-xl font-bold text-white mt-3 mb-2">${nombreProd}</h3>
+                        <p class="pub-precio text-3xl font-extrabold text-green-400 mb-4">$ ${precio}</p>
+                        <p class="text-slate-300 text-sm mb-6">${desc || ''}</p>
+                    </div>
+                    <a href="${enlaceAccion}" target="_blank" rel="noopener noreferrer" class="pub-btn-accion w-full bg-sky-600 hover:bg-sky-500 text-white font-semibold py-3 rounded-xl text-center transition-all shadow-lg shadow-sky-600/30">
+                        Consultar / Comprar
+                    </a>
+                `;
+                container.appendChild(card);
+            }
+        }
+        if (data.config) window.aplicarEsquemaPublico(data.config.esquema_color || 'azul_celeste');
+    }
+
+    
+    function renderizarGaleria(data) {
+        const container = document.getElementById('contenedor-galeria');
+        if (!container) return;
+
+        const items = [];
+
+        if (data && Array.isArray(data.galeria) && data.galeria.length > 1) {
+            for (let i = 1; i < data.galeria.length; i++) {
+                const [, urlImagen, comentario] = data.galeria[i];
+                if (urlImagen && String(urlImagen).trim()) {
+                    items.push({
+                        url: String(urlImagen).trim(),
+                        comentario: comentario ? String(comentario).trim() : ''
+                    });
+                }
+            }
+        }
+
+        if (items.length === 0 && data && data.multimedia && Array.isArray(data.multimedia.imagenes)) {
+            data.multimedia.imagenes.forEach((url, idx) => {
+                const limpia = String(url || '').trim();
+                if (limpia) {
+                    items.push({
+                        url: limpia,
+                        comentario: `Imagen ${idx + 1}`
+                    });
+                }
+            });
+        }
+
+        if (items.length === 0) {
+            container.innerHTML = `<p class="col-span-3 text-center text-slate-400">No hay imágenes configuradas en la galería.</p>`;
+            return;
+        }
+
+        container.innerHTML = '';
+        items.forEach(({ url, comentario }) => {
+            const card = document.createElement('div');
+            card.className = "bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden shadow-xl group cursor-pointer";
+            card.innerHTML = `
+                <div class="overflow-hidden relative h-56">
+                    <img src="${url}" alt="${comentario || 'Foto del establecimiento'}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-4">
+                        <h3 class="text-base font-semibold text-white">${comentario || ''}</h3>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        if (data && data.config && typeof window.aplicarEsquemaPublico === 'function') {
+            window.aplicarEsquemaPublico(data.config.esquema_color || 'azul_celeste');
+        }
+    }
+
+
+    function ejecutarCargaPublicaConModulo(fnObtenerDatos) {
+        const procesarTodo = function(data) {
+            window.__ULTIMOS_DATOS_PUBLICOS__ = data;
+            renderizarGaleria(data);
+            procesarConfiguracion(data.config);
+            if (typeof window.renderizarNicho === 'function') {
+                window.renderizarNicho(data);
+            }
+            renderizarProductos(data);
+
+            const hashInicial = window.location.hash.replace('#', '');
+            if (hashInicial) {
+                cambiarVista(hashInicial);
+            }
+            ocultarPreloaderInicio();
+        };
+
+        fnObtenerDatos(window.ID_SITIO)
+            .then(procesarTodo)
+            .catch(err => {
+                console.error("Error al leer Firestore:", err);
+                const cont = document.getElementById('contenedor-planes') || document.getElementById('vista-inicio');
+                if (cont) {
+                    cont.innerHTML = `<p class="col-span-3 text-center text-red-400">Error al cargar los datos del sitio desde Firebase.</p>`;
+                }
+                ocultarPreloaderInicio();
+            });
+    }
+
+    function iniciarCargaPublica() {
+        if (window.__CARGA_PUBLICA_INICIADA__) return;
+        window.__CARGA_PUBLICA_INICIADA__ = true;
+
+        if (typeof window.obtenerDatosPublicosSitio === "function") {
+            ejecutarCargaPublicaConModulo(window.obtenerDatosPublicosSitio);
+        } else {
+            window.addEventListener("lb:public-firestore-ready", function(ev) {
+                const fn = (ev && ev.detail && ev.detail.obtenerDatosPublicosSitio) || window.obtenerDatosPublicosSitio;
+                if (typeof fn === "function") {
+                    ejecutarCargaPublicaConModulo(fn);
+                }
+            }, { once: true });
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", iniciarCargaPublica);
+    if (document.readyState !== "loading") {
+        iniciarCargaPublica();
+    }
+
+    function renderizarMediaInicio(url) {
+        const mediaWrap = document.getElementById('hero-inicio-media');
+        if (!mediaWrap) return;
+
+        const limpia = (url || '').trim();
+        if (!limpia) {
+            mediaWrap.innerHTML = '';
+            return;
+        }
+
+        const sinQuery = limpia.split('?')[0].toLowerCase();
+        const esVideo = /\.(mp4|webm|ogg|mov)$/i.test(sinQuery) || limpia.includes('/video/upload/');
+
+        if (esVideo) {
+            mediaWrap.innerHTML = `
+                <video src="${limpia}" autoplay muted loop playsinline preload="metadata" class="w-full h-full object-cover"></video>
+            `;
+        } else {
+            mediaWrap.innerHTML = `
+                <img src="${limpia}" alt="Imagen de inicio" decoding="async" class="w-full h-full object-cover">
+            `;
+        }
+    }
+
+    let preloaderOcultado = false;
+    function ocultarPreloaderInicio() {
+        if (preloaderOcultado) return;
+        preloaderOcultado = true;
+        const el = document.getElementById('preloader-inicio');
+        if (el) {
+            el.classList.add('oculto');
+            setTimeout(() => {
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+            }, 300);
+        }
+    }
+    setTimeout(ocultarPreloaderInicio, 6000);
+</script>
+<script>
+window.FIREBASE_CONFIG = {"apiKey": "AIzaSyACvL3oFG5bLWBp4ykfkBZoBjjoZlw6nz4", "authDomain": "apps-firebase-7d2b4.firebaseapp.com", "projectId": "apps-firebase-7d2b4"};
+window.ID_SITIO = "prueba_gimnasio_musculacion_estandar";
+window.NICHO_APP = "gimnasio_musculacion";
+window.VERSION_APP = "estandar";
+</script>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyACvL3oFG5bLWBp4ykfkBZoBjjoZlw6nz4",
+  authDomain: "apps-firebase-7d2b4.firebaseapp.com",
+  projectId: "apps-firebase-7d2b4",
+  storageBucket: "apps-firebase-7d2b4.firebasestorage.app",
+  messagingSenderId: "922772700971",
+  appId: "1:922772700971:web:a9cf691d132104889a4f6e"
+};
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+const ESQUEMAS_COLOR_PUBLICO = {
+  azul_celeste: {
+    label: "Azul y Celeste (Clásico)",
+    primarioTexto: "#38bdf8",
+    botonBg: "#2563eb",
+    botonHover: "#3b82f6",
+    botonSombra: "rgba(37, 99, 235, 0.3)",
+    precioColor: "#4ade80"
+  },
+  naranja_pro: {
+    label: "Naranja y Ámbar",
+    primarioTexto: "#fb923c",
+    botonBg: "#ea580c",
+    botonHover: "#f97316",
+    botonSombra: "rgba(234, 88, 12, 0.3)",
+    precioColor: "#fbbf24"
+  },
+  esmeralda_oscuro: {
+    label: "Esmeralda y Cian",
+    primarioTexto: "#34d399",
+    botonBg: "#059669",
+    botonHover: "#10b981",
+    botonSombra: "rgba(5, 150, 105, 0.3)",
+    precioColor: "#22d3ee"
+  },
+  violeta_fucsia: {
+    label: "Violeta y Fucsia",
+    primarioTexto: "#a78bfa",
+    botonBg: "#7c3aed",
+    botonHover: "#8b5cf6",
+    botonSombra: "rgba(124, 58, 237, 0.3)",
+    precioColor: "#f472b6"
+  },
+  rojo_dorado: {
+    label: "Rojo y Dorado",
+    primarioTexto: "#f87171",
+    botonBg: "#dc2626",
+    botonHover: "#ef4444",
+    botonSombra: "rgba(220, 38, 38, 0.3)",
+    precioColor: "#facc15"
+  }
+};
+function obtenerEsquemasColorPublico() {
+  return ESQUEMAS_COLOR_PUBLICO;
+}
+
+
+function normalizarMatriz(items, columnas) {
+  if (Array.isArray(items) && items.length > 0 && Array.isArray(items[0])) {
+    return items;
+  }
+  const matriz = [columnas];
+  if (!Array.isArray(items)) return matriz;
+
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    matriz.push(columnas.map((col) => item[col] ?? ""));
+  }
+  return matriz;
+}
+
+
+function normalizarDatosPublicos(rawData) {
+  const d = rawData || {};
+  const multimediaObj = d.multimedia && typeof d.multimedia === "object" && !Array.isArray(d.multimedia)
+    ? {
+        imagenes: Array.isArray(d.multimedia.imagenes) ? d.multimedia.imagenes : [],
+        videos: Array.isArray(d.multimedia.videos) ? d.multimedia.videos : []
+      }
+    : { imagenes: [], videos: [] };
+
+  return {
+    config: d.config && typeof d.config === "object" ? d.config : {},
+    planes: normalizarMatriz(d.planes, [
+      "id_plan",
+      "nombre",
+      "precio",
+      "duracion_dias",
+      "descripcion"
+    ]),
+    productos: normalizarMatriz(d.productos, [
+      "codigo",
+      "nombre",
+      "precio",
+      "categoria",
+      "descripcion",
+      "url_imagen"
+    ]),
+    galeria: normalizarMatriz(d.galeria, [
+      "id",
+      "url_imagen",
+      "comentario"
+    ]),
+    multimedia: multimediaObj
+  };
+}
+async function obtenerDatosPublicosSitio(idSitio, { forzarRed = true } = {}) {
+  const sitioLimpio = String(idSitio || "").trim();
+  if (!sitioLimpio) {
+    throw new Error("Falta definir id_sitio para consultar Firestore.");
+  }
+
+  const claveCache = `lb_public_${sitioLimpio}`;
+
+  if (!forzarRed) {
+    try {
+      const cached = localStorage.getItem(claveCache);
+      if (cached) {
+        return normalizarDatosPublicos(JSON.parse(cached));
+      }
+    } catch (e) {
+      // Si localStorage falla o está corrupto, continúa a Firestore
+    }
+  }
+
+  const refDoc = doc(db, "sitios", sitioLimpio, "publico", "datos");
+  const snap = await getDoc(refDoc);
+
+  if (!snap.exists()) {
+    throw new Error(`No existe el documento sitios/${sitioLimpio}/publico/datos en Firestore.`);
+  }
+
+  const normalizado = normalizarDatosPublicos(snap.data());
+
+  try {
+    localStorage.setItem(claveCache, JSON.stringify(normalizado));
+  } catch (e) {
+    // Ignorar errores de cuota de almacenamiento
+  }
+
+  return normalizado;
+}
+function limpiarCachePublicoSitio(idSitio) {
+  const sitioLimpio = String(idSitio || "").trim();
+  if (!sitioLimpio) return;
+  try {
+    localStorage.removeItem(`lb_public_${sitioLimpio}`);
+  } catch (e) {}
+}
+
+
+window.ESQUEMAS_COLOR_PUBLICO = ESQUEMAS_COLOR_PUBLICO;
+window.obtenerDatosPublicosSitio = obtenerDatosPublicosSitio;
+window.limpiarCachePublicoSitio = limpiarCachePublicoSitio;
+window.dispatchEvent(new CustomEvent("lb:public-firestore-ready", { detail: { obtenerDatosPublicosSitio } }));
+
+</script>
+</body>
+</html>
