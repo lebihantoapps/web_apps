@@ -2012,7 +2012,7 @@ window.guardarConfiguracionSheet = async function(configObj) {
 };
 
 
-const LIMITE_REGISTROS_POR_ENTIDAD = 1000;
+const LIMITE_REGISTROS_POR_ENTIDAD = 4;
 
 function _notificarLimiteAlcanzado(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
   const msg = `Se alcanzó el límite máximo de ${limite} registros en ${nombreEntidad}. No se pueden agregar más.`;
