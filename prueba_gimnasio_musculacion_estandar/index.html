@@ -462,17 +462,53 @@
     }
 
 
+    let __observerProductos = null;
+
     function renderizarProductos(data) {
         const container = document.getElementById('contenedor-productos');
         if (!container) return;
+
+        if (__observerProductos) {
+            __observerProductos.disconnect();
+            __observerProductos = null;
+        }
+
+        const prevCentinela = document.getElementById('centinela-productos');
+        if (prevCentinela) prevCentinela.remove();
+
         if (!data.productos || data.productos.length <= 1) {
             container.innerHTML = `<p class="col-span-3 text-center text-slate-400">No hay productos configurados actualmente.</p>`;
             return;
         }
-        container.innerHTML = '';
+
+        const productosValidos = [];
         for (let i = 1; i < data.productos.length; i++) {
-            let [codigo, nombreProd, precio, categoria, desc, urlImagen] = data.productos[i];
-            if (nombreProd) {
+            const fila = data.productos[i];
+            if (Array.isArray(fila) && fila[1]) {
+                productosValidos.push(fila);
+            }
+        }
+
+        if (productosValidos.length === 0) {
+            container.innerHTML = `<p class="col-span-3 text-center text-slate-400">No hay productos configurados actualmente.</p>`;
+            return;
+        }
+
+        container.innerHTML = '';
+        const TAMANO_BLOQUE = 12;
+        let indiceActual = 0;
+
+        const centinela = document.createElement('div');
+        centinela.id = 'centinela-productos';
+        centinela.className = 'col-span-full py-4 text-center text-xs text-slate-400';
+        container.insertAdjacentElement('afterend', centinela);
+
+        function agregarSiguienteBloque() {
+            const fin = Math.min(indiceActual + TAMANO_BLOQUE, productosValidos.length);
+            const fragmento = document.createDocumentFragment();
+
+            for (let i = indiceActual; i < fin; i++) {
+                const [codigo, nombreProd, precio, categoria, desc, urlImagen] = productosValidos[i];
                 const enlaceAccion = window.construirEnlaceDerivacion(
                     data.config,
                     `Consulta producto: ${nombreProd}`,
@@ -485,7 +521,7 @@
                        </div>`
                     : '';
 
-                let card = document.createElement('div');
+                const card = document.createElement('div');
                 card.className = "bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between shadow-xl";
                 card.innerHTML = `
                     <div>
@@ -499,10 +535,42 @@
                         Consultar / Comprar
                     </a>
                 `;
-                container.appendChild(card);
+                fragmento.appendChild(card);
+            }
+
+            container.appendChild(fragmento);
+            indiceActual = fin;
+
+            if (data.config && typeof window.aplicarEsquemaPublico === 'function') {
+                window.aplicarEsquemaPublico(data.config.esquema_color || 'azul_celeste');
+            }
+
+            if (indiceActual >= productosValidos.length) {
+                if (__observerProductos) {
+                    __observerProductos.disconnect();
+                    __observerProductos = null;
+                }
+                centinela.remove();
+            } else {
+                centinela.textContent = `Mostrando ${indiceActual} de ${productosValidos.length} productos...`;
             }
         }
-        if (data.config) window.aplicarEsquemaPublico(data.config.esquema_color || 'azul_celeste');
+
+        agregarSiguienteBloque();
+
+        if (indiceActual < productosValidos.length && 'IntersectionObserver' in window) {
+            __observerProductos = new IntersectionObserver((entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    agregarSiguienteBloque();
+                }
+            }, { rootMargin: '250px' });
+
+            __observerProductos.observe(centinela);
+        } else {
+            while (indiceActual < productosValidos.length) {
+                agregarSiguienteBloque();
+            }
+        }
     }
 
     
