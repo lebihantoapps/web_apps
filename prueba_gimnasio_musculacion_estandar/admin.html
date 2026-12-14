@@ -1758,6 +1758,7 @@ import {
 
 const googleProvider = new GoogleAuthProvider();
 
+
 function obtenerIdSitio() {
   const id = String(window.ID_SITIO || "").trim();
   if (!id) {
@@ -2011,6 +2012,17 @@ window.guardarConfiguracionSheet = async function(configObj) {
 };
 
 
+const LIMITE_REGISTROS_POR_ENTIDAD = 1000;
+
+function _notificarLimiteAlcanzado(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
+  const msg = `Se alcanzó el límite máximo de ${limite} registros en ${nombreEntidad}. No se pueden agregar más.`;
+  if (typeof window.mostrarAvisoLimiteAdmin === "function") {
+    window.mostrarAvisoLimiteAdmin(msg);
+  } else {
+    alert(msg);
+  }
+}
+
 window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, datosFila) {
   try {
     const idSitio = obtenerIdSitio();
@@ -2025,6 +2037,10 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
       const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
 
       if (accion === "crear") {
+        if (listaClientes.length >= LIMITE_REGISTROS_POR_ENTIDAD) {
+          _notificarLimiteAlcanzado("Clientes");
+          return;
+        }
         const nuevoCliente = {};
         camposClientes.forEach((c, idx) => { nuevoCliente[c] = datosFila[idx] ?? ""; });
         listaClientes.push(nuevoCliente);
@@ -2059,6 +2075,10 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
     const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
 
     if (accion === "crear") {
+      if (listaActual.length >= LIMITE_REGISTROS_POR_ENTIDAD) {
+        _notificarLimiteAlcanzado(claveLower);
+        return;
+      }
       const nuevoObj = {};
       campos.forEach((c, idx) => { nuevoObj[c] = datosFila[idx] ?? ""; });
       listaActual.push(nuevoObj);
