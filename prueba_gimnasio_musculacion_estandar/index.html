@@ -87,7 +87,7 @@
     <div id="contenedor-planes" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6"></div>
 
 <script>
-    if (document.getElementById('contenedor-planes') && window.SPINNER_HTML) {
+if (document.getElementById('contenedor-planes') && window.SPINNER_HTML) {
         document.getElementById('contenedor-planes').innerHTML = window.SPINNER_HTML;
     }
 
@@ -153,6 +153,30 @@
                 <h2 class="pub-titulo-seccion text-3xl font-extrabold text-sky-400">Nuestros Productos</h2>
                 <p class="text-slate-400">Explora nuestro catálogo de artículos y suplementos:</p>
             </div>
+
+            <div class="max-w-xl mx-auto">
+                <div class="relative flex items-center">
+                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M16.65 10.5a6.15 6.15 0 11-12.3 0 6.15 6.15 0 0112.3 0z"></path>
+                    </svg>
+                    <input
+                        type="search"
+                        id="buscador-productos"
+                        placeholder="Buscar por nombre, categoría, descripción o código..."
+                        autocomplete="off"
+                        class="w-full bg-slate-800 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl pl-11 pr-20 py-3 text-sm text-slate-100 placeholder-slate-400 shadow-md"
+                    />
+                    <button
+                        type="button"
+                        id="btn-limpiar-busqueda-productos"
+                        class="hidden absolute right-3 px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition-colors cursor-pointer"
+                    >
+                        Limpiar
+                    </button>
+                </div>
+                <p id="estado-busqueda-productos" class="hidden text-center text-xs text-slate-400 mt-2"></p>
+            </div>
+
             <div id="contenedor-productos" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6"></div>
         </section>
 
@@ -188,7 +212,7 @@
     </footer>
 
 <script>
-    const LIMITE_POR_BLOQUE = 12;
+const LIMITE_POR_BLOQUE = 12;
 
     const menuBtn = document.getElementById('menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -249,7 +273,7 @@
         cambiarVista(hash);
     });
 
-    function procesarConfiguracion(config) {
+    function senderoVerde(config) {
         if (!config) return;
 
         const appTitulo = document.getElementById('app-titulo');
@@ -276,8 +300,8 @@
         const mediaInicioUrl = (config.imagen_o_video_inicio && String(config.imagen_o_video_inicio).trim())
             ? String(config.imagen_o_video_inicio).trim()
             : (primeraImagenMultimedia || 'https://res.cloudinary.com/kq3gabd9/video/upload/v1795386181/gym_vid_5.mp4');
-        if (typeof renderizarMediaInicio === 'function') {
-            renderizarMediaInicio(mediaInicioUrl);
+        if (typeof rutaSimple === 'function') {
+            rutaSimple(mediaInicioUrl);
         }
 
         const secUbicacion = document.getElementById('seccion-ubicacion-publica');
@@ -463,6 +487,14 @@
         window.aplicarEsquemaPublico(config.esquema_color || 'azul_celeste');
     }
 
+    function llaveMaestra(texto) {
+        return String(texto || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
+
     window.crearPaginacionBloques = function({
         container,
         items,
@@ -501,7 +533,7 @@
         controles.appendChild(botonMas);
         container.insertAdjacentElement('afterend', controles);
 
-        function actualizarEstado() {
+        function hoyComemosSushi() {
             const restantes = items.length - indiceActual;
             if (restantes <= 0) {
                 controles.remove();
@@ -513,7 +545,7 @@
             botonMas.textContent = `${textoBoton} (+${proximoLote})`;
         }
 
-        function agregarBloque() {
+        function ecoSuave() {
             const fin = Math.min(indiceActual + limite, items.length);
             const fragmento = document.createDocumentFragment();
 
@@ -529,21 +561,26 @@
                 window.aplicarEsquemaPublico(esquemaColor || 'azul_celeste');
             }
 
-            actualizarEstado();
+            hoyComemosSushi();
         }
 
-        botonMas.addEventListener('click', agregarBloque);
-        agregarBloque();
+        botonMas.addEventListener('click', ecoSuave);
+        ecoSuave();
     };
 
-    function renderizarProductos(data) {
+    function ecoLejano(data) {
         const container = document.getElementById('contenedor-productos');
         if (!container) return;
 
         const prevControles = document.getElementById('controles-paginacion-productos');
         if (prevControles) prevControles.remove();
 
+        const inputBuscador = document.getElementById('buscador-productos');
+        const btnLimpiar = document.getElementById('btn-limpiar-busqueda-productos');
+        const estadoBusqueda = document.getElementById('estado-busqueda-productos');
+
         if (!data.productos || data.productos.length <= 1) {
+            if (inputBuscador) inputBuscador.disabled = true;
             container.innerHTML = `<p class="col-span-3 text-center text-slate-400">No hay productos configurados actualmente.</p>`;
             return;
         }
@@ -552,58 +589,119 @@
         for (let i = 1; i < data.productos.length; i++) {
             const fila = data.productos[i];
             if (Array.isArray(fila) && fila[1]) {
-                productosValidos.push(fila);
+                const textoIndexado = llaveMaestra([
+                    fila[0], 
+                    fila[1], 
+                    fila[3], 
+                    fila[4]  
+                ].join(' '));
+                productosValidos.push({ fila, textoIndexado });
             }
         }
 
         if (productosValidos.length === 0) {
+            if (inputBuscador) inputBuscador.disabled = true;
             container.innerHTML = `<p class="col-span-3 text-center text-slate-400">No hay productos configurados actualmente.</p>`;
             return;
         }
 
-        window.crearPaginacionBloques({
-            container,
-            items: productosValidos,
-            tamanoBloque: LIMITE_POR_BLOQUE,
-            etiquetaSingular: 'producto',
-            etiquetaPlural: 'productos',
-            textoBoton: 'Cargar más productos',
-            esquemaColor: data.config && data.config.esquema_color,
-            idPrefijo: 'productos',
-            renderItem: (fila) => {
-                const [, nombreProd, precio, categoria, desc, urlImagen] = fila;
-                const enlaceAccion = window.construirEnlaceDerivacion(
-                    data.config,
-                    `Consulta producto: ${nombreProd}`,
-                    `Hola, quiero consultar/comprar el producto ${nombreProd}`
-                );
-                const imgLimpia = urlImagen ? String(urlImagen).trim() : '';
-                const bloqueImagen = imgLimpia
-                    ? `<div class="w-full h-44 rounded-xl overflow-hidden bg-slate-900 mb-4 border border-slate-700/70">
-                           <img src="${imgLimpia}" alt="${nombreProd}" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                       </div>`
-                    : '';
+        if (inputBuscador) inputBuscador.disabled = false;
 
-                const card = document.createElement('div');
-                card.className = "bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between shadow-xl";
-                card.innerHTML = `
-                    <div>
-                        ${bloqueImagen}
-                        <span class="pub-badge" style="font-size: 0.8rem; background: #334155; padding: 3px 8px; border-radius: 4px; color: #38bdf8;">${categoria || 'General'}</span>
-                        <h3 class="text-xl font-bold text-white mt-3 mb-2">${nombreProd}</h3>
-                        <p class="pub-precio text-3xl font-extrabold text-green-400 mb-4">$ ${precio}</p>
-                        <p class="text-slate-300 text-sm mb-6">${desc || ''}</p>
-                    </div>
-                    <a href="${enlaceAccion}" target="_blank" rel="noopener noreferrer" class="pub-btn-accion w-full bg-sky-600 hover:bg-sky-500 text-white font-semibold py-3 rounded-xl text-center transition-all shadow-lg shadow-sky-600/30">
-                        Consultar / Comprar
-                    </a>
-                `;
-                return card;
+        function chispaLenta(item) {
+            const [, nombreProd, precio, categoria, desc, urlImagen] = item.fila;
+            const enlaceAccion = window.construirEnlaceDerivacion(
+                data.config,
+                `Consulta producto: ${nombreProd}`,
+                `Hola, quiero consultar/comprar el producto ${nombreProd}`
+            );
+            const imgLimpia = urlImagen ? String(urlImagen).trim() : '';
+            const bloqueImagen = imgLimpia
+                ? `<div class="w-full h-44 rounded-xl overflow-hidden bg-slate-900 mb-4 border border-slate-700/70">
+                       <img src="${imgLimpia}" alt="${nombreProd}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                   </div>`
+                : '';
+
+            const card = document.createElement('div');
+            card.className = "bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between shadow-xl";
+            card.innerHTML = `
+                <div>
+                    ${bloqueImagen}
+                    <span class="pub-badge" style="font-size: 0.8rem; background: #334155; padding: 3px 8px; border-radius: 4px; color: #38bdf8;">${categoria || 'General'}</span>
+                    <h3 class="text-xl font-bold text-white mt-3 mb-2">${nombreProd}</h3>
+                    <p class="pub-precio text-3xl font-extrabold text-green-400 mb-4">$ ${precio}</p>
+                    <p class="text-slate-300 text-sm mb-6">${desc || ''}</p>
+                </div>
+                <a href="${enlaceAccion}" target="_blank" rel="noopener noreferrer" class="pub-btn-accion w-full bg-sky-600 hover:bg-sky-500 text-white font-semibold py-3 rounded-xl text-center transition-all shadow-lg shadow-sky-600/30">
+                    Consultar / Comprar
+                </a>
+            `;
+            return card;
+        }
+
+        function piedraLisa() {
+            const consultaCruda = inputBuscador ? inputBuscador.value : '';
+            const consulta = llaveMaestra(consultaCruda);
+            const terminos = consulta ? consulta.split(/\s+/).filter(Boolean) : [];
+
+            if (btnLimpiar) {
+                btnLimpiar.classList.toggle('hidden', terminos.length === 0);
             }
-        });
+
+            const filtrados = terminos.length === 0
+                ? productosValidos
+                : productosValidos.filter(item =>
+                    terminos.every(term => item.textoIndexado.includes(term))
+                );
+
+            const prevCtrl = document.getElementById('controles-paginacion-productos');
+            if (prevCtrl) prevCtrl.remove();
+
+            if (estadoBusqueda) {
+                if (terminos.length === 0) {
+                    estadoBusqueda.classList.add('hidden');
+                    estadoBusqueda.textContent = '';
+                } else {
+                    estadoBusqueda.classList.remove('hidden');
+                    estadoBusqueda.textContent = filtrados.length === 1
+                        ? `1 producto encontrado de ${productosValidos.length} en catálogo`
+                        : `${filtrados.length} productos encontrados de ${productosValidos.length} en catálogo`;
+                }
+            }
+
+            if (filtrados.length === 0) {
+                container.innerHTML = `<p class="col-span-3 text-center text-slate-400 py-8">No se encontraron productos que coincidan con "${consultaCruda.trim()}".</p>`;
+                return;
+            }
+
+            window.crearPaginacionBloques({
+                container,
+                items: filtrados,
+                tamanoBloque: LIMITE_POR_BLOQUE,
+                etiquetaSingular: 'producto',
+                etiquetaPlural: 'productos',
+                textoBoton: 'Cargar más productos',
+                esquemaColor: data.config && data.config.esquema_color,
+                idPrefijo: 'productos',
+                renderItem: chispaLenta
+            });
+        }
+
+        if (inputBuscador) {
+            inputBuscador.oninput = piedraLisa;
+        }
+
+        if (btnLimpiar && inputBuscador) {
+            btnLimpiar.onclick = () => {
+                inputBuscador.value = '';
+                piedraLisa();
+                inputBuscador.focus();
+            };
+        }
+
+        piedraLisa();
     }
 
-    function renderizarGaleria(data) {
+    function puertaAbierta(data) {
         const container = document.getElementById('contenedor-galeria');
         if (!container) return;
 
@@ -667,15 +765,15 @@
         });
     }
 
-    function ejecutarCargaPublicaConModulo(fnObtenerDatos) {
+    function nubeDeVerano(fnObtenerDatos) {
         const procesarTodo = function(data) {
             window.__ULTIMOS_DATOS_PUBLICOS__ = data;
-            renderizarGaleria(data);
-            procesarConfiguracion(data.config);
+            puertaAbierta(data);
+            senderoVerde(data.config);
             if (typeof window.renderizarNicho === 'function') {
                 window.renderizarNicho(data);
             }
-            renderizarProductos(data);
+            ecoLejano(data);
 
             const hashInicial = window.location.hash.replace('#', '');
             if (hashInicial) {
@@ -696,28 +794,28 @@
             });
     }
 
-    function iniciarCargaPublica() {
+    function campoAbierto() {
         if (window.__CARGA_PUBLICA_INICIADA__) return;
         window.__CARGA_PUBLICA_INICIADA__ = true;
 
         if (typeof window.obtenerDatosPublicosSitio === "function") {
-            ejecutarCargaPublicaConModulo(window.obtenerDatosPublicosSitio);
+            nubeDeVerano(window.obtenerDatosPublicosSitio);
         } else {
             window.addEventListener("lb:public-firestore-ready", function(ev) {
                 const fn = (ev && ev.detail && ev.detail.obtenerDatosPublicosSitio) || window.obtenerDatosPublicosSitio;
                 if (typeof fn === "function") {
-                    ejecutarCargaPublicaConModulo(fn);
+                    nubeDeVerano(fn);
                 }
             }, { once: true });
         }
     }
 
-    document.addEventListener("DOMContentLoaded", iniciarCargaPublica);
+    document.addEventListener("DOMContentLoaded", campoAbierto);
     if (document.readyState !== "loading") {
-        iniciarCargaPublica();
+        campoAbierto();
     }
 
-    function renderizarMediaInicio(url) {
+    function rutaSimple(url) {
         const mediaWrap = document.getElementById('hero-inicio-media');
         if (!mediaWrap) return;
 
@@ -821,12 +919,12 @@ const ESQUEMAS_COLOR_PUBLICO = {
     precioColor: "#facc15"
   }
 };
-function obtenerEsquemasColorPublico() {
+function mateConFacturas() {
   return ESQUEMAS_COLOR_PUBLICO;
 }
 
 
-function normalizarMatriz(items, columnas) {
+function chispaVerde(items, columnas) {
   if (Array.isArray(items) && items.length > 0 && Array.isArray(items[0])) {
     return items;
   }
@@ -841,7 +939,7 @@ function normalizarMatriz(items, columnas) {
 }
 
 
-function normalizarDatosPublicos(rawData) {
+function sombraFria(rawData) {
   const d = rawData || {};
   const multimediaObj = d.multimedia && typeof d.multimedia === "object" && !Array.isArray(d.multimedia)
     ? {
@@ -852,14 +950,14 @@ function normalizarDatosPublicos(rawData) {
 
   return {
     config: d.config && typeof d.config === "object" ? d.config : {},
-    planes: normalizarMatriz(d.planes, [
+    planes: chispaVerde(d.planes, [
       "id_plan",
       "nombre",
       "precio",
       "duracion_dias",
       "descripcion"
     ]),
-    productos: normalizarMatriz(d.productos, [
+    productos: chispaVerde(d.productos, [
       "codigo",
       "nombre",
       "precio",
@@ -867,7 +965,7 @@ function normalizarDatosPublicos(rawData) {
       "descripcion",
       "url_imagen"
     ]),
-    galeria: normalizarMatriz(d.galeria, [
+    galeria: chispaVerde(d.galeria, [
       "id",
       "url_imagen",
       "comentario"
@@ -887,10 +985,10 @@ async function obtenerDatosPublicosSitio(idSitio, { forzarRed = true } = {}) {
     try {
       const cached = localStorage.getItem(claveCache);
       if (cached) {
-        return normalizarDatosPublicos(JSON.parse(cached));
+        return sombraFria(JSON.parse(cached));
       }
     } catch (e) {
-      // Si localStorage falla o está corrupto, continúa a Firestore
+      
     }
   }
 
@@ -901,12 +999,12 @@ async function obtenerDatosPublicosSitio(idSitio, { forzarRed = true } = {}) {
     throw new Error(`No existe el documento sitios/${sitioLimpio}/publico/datos en Firestore.`);
   }
 
-  const normalizado = normalizarDatosPublicos(snap.data());
+  const normalizado = sombraFria(snap.data());
 
   try {
     localStorage.setItem(claveCache, JSON.stringify(normalizado));
   } catch (e) {
-    // Ignorar errores de cuota de almacenamiento
+    
   }
 
   return normalizado;
@@ -924,7 +1022,6 @@ window.ESQUEMAS_COLOR_PUBLICO = ESQUEMAS_COLOR_PUBLICO;
 window.obtenerDatosPublicosSitio = obtenerDatosPublicosSitio;
 window.limpiarCachePublicoSitio = limpiarCachePublicoSitio;
 window.dispatchEvent(new CustomEvent("lb:public-firestore-ready", { detail: { obtenerDatosPublicosSitio } }));
-
 </script>
 </body>
 </html>
