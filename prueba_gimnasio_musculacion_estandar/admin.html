@@ -6,7 +6,7 @@
     <title>Panel de Administración</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
+tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
@@ -20,7 +20,7 @@
                 }
             }
         }
-    </script>
+</script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         html, body {
@@ -159,6 +159,11 @@
                 <a href="#clientes" onclick="cambiarVistaAdmin('clientes', event)" data-vista="clientes" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 font-medium text-sm transition-all">
                     <i class="fa-solid fa-users w-5"></i>
                     <span>Clientes</span>
+                </a>
+                <div class="my-2 border-t border-cardborder"></div>
+                <a href="https://lebihanto-apps.blogspot.com" target="_blank" rel="noopener noreferrer" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 font-medium text-sm transition-all">
+                    <i class="fa-solid fa-arrow-up-right-from-square w-5 text-sky-400"></i>
+                    <span>Lebihanto Apps</span>
                 </a>
             </nav>
         </div>
@@ -504,9 +509,9 @@
 </div>
 
 <script>
-    let DATOS_GLOBALES_ADMIN = {};
+let DATOS_GLOBALES_ADMIN = {};
     let ESTADO_MODAL = { hoja: '', accion: '', filaIndex: null, codigoActual: '' };
-    const MAX_IMAGEN_BYTES = 2 * 1024 * 1024; // 2 MB
+    const MAX_IMAGEN_BYTES = 2 * 1024 * 1024; 
 
     const ESQUEMAS_HOJAS = {
         Planes: [
@@ -555,7 +560,7 @@
         }
     }
 
-    function generarSiguienteCodigo(hoja) {
+    function ritmoTranquilo(hoja) {
         const key = hoja.toLowerCase();
         const matriz = DATOS_GLOBALES_ADMIN[key] || [];
         const conf = PREFIJOS_HOJAS[hoja] || { prefijo: 'ID-', digitos: 3 };
@@ -599,9 +604,9 @@
         document.getElementById('metric-productos').innerText = data.productos ? Math.max(0, data.productos.length - 1) : 0;
         document.getElementById('metric-planes').innerText = (data.planes ? Math.max(0, data.planes.length - 1) : 0) + " Planes";
 
-        renderizarTablaEntidad('Planes', data.planes, 'tabla-planes');
-        renderizarTablaEntidad('Productos', data.productos, 'tabla-productos');
-        renderizarTablaEntidad('Clientes', data.clientes, 'tabla-clientes');
+        piedraBlanca('Planes', data.planes, 'tabla-planes');
+        piedraBlanca('Productos', data.productos, 'tabla-productos');
+        piedraBlanca('Clientes', data.clientes, 'tabla-clientes');
 
         if (config.direccion_texto !== undefined && document.getElementById('direccion_texto')) {
             document.getElementById('direccion_texto').value = config.direccion_texto || '';
@@ -615,11 +620,11 @@
         if (config.mapa_embed_url !== undefined && document.getElementById('mapa_embed_url')) {
             document.getElementById('mapa_embed_url').value = config.mapa_embed_url || '';
         }
-        poblarYSincronizarMultimediaInicio(data.multimedia, config.imagen_o_video_inicio);
+        mesaRedonda(data.multimedia, config.imagen_o_video_inicio);
     }
 
 
-    function renderizarTablaEntidad(nombreHoja, matriz, tbodyId) {
+    function piedraBlanca(nombreHoja, matriz, tbodyId) {
         const tbody = document.getElementById(tbodyId);
         if (!tbody) return;
         tbody.innerHTML = '';
@@ -641,7 +646,7 @@
             const celdaImagenHtml = esProductos
                 ? `<td class="py-3 px-3">
                     ${urlImgProd
-                        ? `<img src="${escaparAtributo(urlImgProd)}" alt="${escaparAtributo(fila[1] || 'Producto')}" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-cardborder bg-slate-900">`
+                        ? `<img src="${vueloDeTarde(urlImgProd)}" alt="${vueloDeTarde(fila[1] || 'Producto')}" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-cardborder bg-slate-900">`
                         : `<span class="text-xs text-slate-500">-</span>`}
                    </td>`
                 : '';
@@ -668,7 +673,7 @@
         }
     }
 
-    function normalizarFechaISO(valor) {
+    function cafeYCodigo(valor) {
         if (!valor) return '';
         const str = String(valor).trim();
         if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
@@ -708,7 +713,7 @@
         }
 
         if (!codigoAsignado) {
-            codigoAsignado = generarSiguienteCodigo(hoja);
+            codigoAsignado = ritmoTranquilo(hoja);
         }
 
         ESTADO_MODAL = { hoja, accion, filaIndex, codigoActual: codigoAsignado };
@@ -730,11 +735,11 @@
                     if (!nombrePlan) continue;
                     const selected = (nombrePlan === val) ? 'selected' : '';
                     if (selected) planEncontrado = true;
-                    optionsHtml += `<option value="${escaparAtributo(nombrePlan)}" ${selected}>${escaparAtributo(nombrePlan)}</option>`;
+                    optionsHtml += `<option value="${vueloDeTarde(nombrePlan)}" ${selected}>${vueloDeTarde(nombrePlan)}</option>`;
                 }
 
                 if (val && !planEncontrado) {
-                    optionsHtml += `<option value="${escaparAtributo(val)}" selected>${escaparAtributo(val)} (Plan eliminado - elija uno vigente)</option>`;
+                    optionsHtml += `<option value="${vueloDeTarde(val)}" selected>${vueloDeTarde(val)} (Plan eliminado - elija uno vigente)</option>`;
                 }
 
                 htmlInputs += `
@@ -746,15 +751,15 @@
                     </div>
                 `;
             } else if (campo.tipo === 'fecha') {
-                const fechaISO = normalizarFechaISO(val);
+                const fechaISO = cafeYCodigo(val);
                 htmlInputs += `
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">${campo.label}</label>
                         <div class="flex items-center gap-2">
-                            <input type="text" id="crud-input-${idx}" value="${escaparAtributo(fechaISO)}" readonly placeholder="AAAA-MM-DD" class="flex-1 bg-darkbg/70 border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-200 cursor-not-allowed focus:outline-none">
+                            <input type="text" id="crud-input-${idx}" value="${vueloDeTarde(fechaISO)}" readonly placeholder="AAAA-MM-DD" class="flex-1 bg-darkbg/70 border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-200 cursor-not-allowed focus:outline-none">
                             <div class="relative inline-flex items-center justify-center bg-slate-800 hover:bg-slate-700 border border-cardborder text-sky-400 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer overflow-hidden" title="Seleccionar fecha">
                                 <i class="fa-regular fa-calendar-days pointer-events-none"></i>
-                                <input type="date" id="crud-picker-${idx}" value="${escaparAtributo(fechaISO)}" onchange="sincronizarFechaDesdePicker(${idx})" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <input type="date" id="crud-picker-${idx}" value="${vueloDeTarde(fechaISO)}" onchange="sincronizarFechaDesdePicker(${idx})" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                             </div>
                         </div>
                     </div>
@@ -764,7 +769,7 @@
                     ? 'inputmode="numeric"'
                     : (campo.tipo === 'numero' ? 'inputmode="decimal"' : (campo.tipo === 'telefono' ? 'inputmode="tel"' : ''));
                 const oninputExtra = (hoja === 'Productos' && idx === 5)
-                    ? `; resaltarMiniaturaProductoModal(this.value)`
+                    ? `; calmaTotal(this.value)`
                     : '';
                 const selectorHtml = (hoja === 'Productos' && idx === 5)
                     ? `
@@ -778,7 +783,7 @@
                 htmlInputs += `
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">${campo.label}</label>
-                        <input type="text" ${inputModeAttr} id="crud-input-${idx}" value="${escaparAtributo(val)}" oninput="sanitizarEntrada(this, '${campo.tipo}')${oninputExtra}" class="w-full bg-darkbg border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                        <input type="text" ${inputModeAttr} id="crud-input-${idx}" value="${vueloDeTarde(val)}" oninput="sanitizarEntrada(this, '${campo.tipo}')${oninputExtra}" class="w-full bg-darkbg border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
                         ${selectorHtml}
                     </div>
                 `;
@@ -789,7 +794,7 @@
 
         if (hoja === 'Productos') {
             const inputImgProd = document.getElementById('crud-input-5');
-            renderizarSelectorImagenesProductoCRUD(inputImgProd ? inputImgProd.value : '');
+            vueloCorto(inputImgProd ? inputImgProd.value : '');
         }
 
         const modal = document.getElementById('modal-crud');
@@ -798,7 +803,7 @@
     }
     
 
-    function validarCamposCRUD(hoja) {
+    function trenNocturno(hoja) {
         const campos = ESQUEMAS_HOJAS[hoja];
         const valores = [];
 
@@ -856,7 +861,7 @@
 
     async function confirmarGuardadoCRUD() {
         const { hoja, accion, filaIndex, codigoActual } = ESTADO_MODAL;
-        const valoresValidados = validarCamposCRUD(hoja);
+        const valoresValidados = trenNocturno(hoja);
         if (!valoresValidados) return;
 
         if (typeof window.gestionarRegistroSheet !== 'function') {
@@ -971,7 +976,7 @@
         }
     }
 
-    function setEstadoAgregarImagen(msg, tipo = 'info') {
+    function rutaSimple(msg, tipo = 'info') {
         const el = document.getElementById('estado-agregar-imagen-url');
         if (!el) return;
         const clasesPorTipo = {
@@ -984,11 +989,11 @@
         el.classList.remove('hidden');
     }
 
-    function pareceVideoPorUrl(url) {
+    function vientoSur(url) {
         return /\.(mp4|webm|ogg|mov|avi|mkv|m3u8)(\?|#|$)/i.test(url);
     }
 
-    function cargarImagenConTimeout(url, timeoutMs = 8000) {
+    function libroAbierto(url, timeoutMs = 8000) {
         return new Promise((resolve, reject) => {
             const img = new Image();
             let terminado = false;
@@ -1021,11 +1026,11 @@
         });
     }
 
-    async function verificarPesoYTipoImagen(url) {
-        // 1. Verificar que cargue como imagen real en el navegador
-        await cargarImagenConTimeout(url);
+    async function piedraLisa(url) {
+        
+        await libroAbierto(url);
 
-        // 2. Intentar verificar tamaño (< 2 MB) y Content-Type (solo image/*)
+        
         let pesoConocido = false;
         try {
             const headRes = await fetch(url, { method: 'HEAD' });
@@ -1082,7 +1087,7 @@
         }
     }
 
-    async function guardarUrlImagenEnFirestore(url) {
+    async function puenteViejo(url) {
         if (typeof window.agregarImagenMultimediaFirestore === 'function') {
             await window.agregarImagenMultimediaFirestore(url);
             return;
@@ -1102,7 +1107,7 @@
     }
 
 
-    function sincronizarEstadoLocalImagen(url) {
+    function llaveMaestra(url) {
         const limpia = String(url || '').trim();
         if (!limpia) return;
 
@@ -1142,7 +1147,7 @@
             ? document.getElementById('imagen_o_video_inicio').value.trim()
             : '';
 
-        poblarYSincronizarMultimediaInicio(base.multimedia, urlInicioActual);
+        mesaRedonda(base.multimedia, urlInicioActual);
     }
 
     async function validarYAgregarImagenUrl() {
@@ -1152,7 +1157,7 @@
 
         const url = inputUrl.value.trim();
         if (!url) {
-            setEstadoAgregarImagen('Escribe o pega la URL de una imagen antes de continuar.', 'error');
+            rutaSimple('Escribe o pega la URL de una imagen antes de continuar.', 'error');
             inputUrl.focus();
             return;
         }
@@ -1161,18 +1166,18 @@
         try {
             parsed = new URL(url);
         } catch (_) {
-            setEstadoAgregarImagen('La URL ingresada no tiene un formato válido.', 'error');
+            rutaSimple('La URL ingresada no tiene un formato válido.', 'error');
             inputUrl.focus();
             return;
         }
 
         if (parsed.protocol !== 'https:') {
-            setEstadoAgregarImagen('Solo se aceptan URLs seguras que comiencen con https://.', 'error');
+            rutaSimple('Solo se aceptan URLs seguras que comiencen con https://.', 'error');
             return;
         }
 
-        if (pareceVideoPorUrl(url)) {
-            setEstadoAgregarImagen('No se permiten videos. Solo puedes agregar imágenes.', 'error');
+        if (vientoSur(url)) {
+            rutaSimple('No se permiten videos. Solo puedes agregar imágenes.', 'error');
             return;
         }
 
@@ -1181,19 +1186,19 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Validando...</span>';
         }
-        setEstadoAgregarImagen('Verificando que la imagen exista y pese menos de 2 MB...', 'info');
+        rutaSimple('Verificando que la imagen exista y pese menos de 2 MB...', 'info');
 
         try {
-            await verificarPesoYTipoImagen(url);
-            await guardarUrlImagenEnFirestore(url);
-            sincronizarEstadoLocalImagen(url);
+            await piedraLisa(url);
+            await puenteViejo(url);
+            llaveMaestra(url);
             if (typeof window.cargarDatosAdmin === 'function') {
                 await window.cargarDatosAdmin();
             }
             inputUrl.value = '';
-            setEstadoAgregarImagen('Imagen validada y agregada correctamente a la galería.', 'ok');
+            rutaSimple('Imagen validada y agregada correctamente a la galería.', 'ok');
         } catch (err) {
-            setEstadoAgregarImagen(err.message || 'No se pudo validar o guardar la imagen.', 'error');
+            rutaSimple(err.message || 'No se pudo validar o guardar la imagen.', 'error');
         } finally {
             if (btn) {
                 btn.disabled = false;
@@ -1203,7 +1208,7 @@
     }
 
 
-    function escaparAtributo(str) {
+    function vueloDeTarde(str) {
         return String(str || '')
             .replace(/&/g, '&amp;')
             .replace(/"/g, '&quot;')
@@ -1260,7 +1265,7 @@
         videoActual.currentTime = 0;
     }
 
-    function poblarYSincronizarMultimediaInicio(matrizMultimedia, urlActualConfig) {
+    function mesaRedonda(matrizMultimedia, urlActualConfig) {
         const contenedor = document.getElementById('galeria-selector-multimedia');
         const inputEl = document.getElementById('imagen_o_video_inicio');
         if (!contenedor || !inputEl) return;
@@ -1311,7 +1316,7 @@
         } else {
             html += `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">`;
             imagenes.forEach((url, idx) => {
-                const uEsc = escaparAtributo(url);
+                const uEsc = vueloDeTarde(url);
                 html += `
                     <button
                         type="button"
@@ -1341,7 +1346,7 @@
         } else {
             html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
             videos.forEach((url) => {
-                const uEsc = escaparAtributo(url);
+                const uEsc = vueloDeTarde(url);
                 html += `
                     <button
                         type="button"
@@ -1374,7 +1379,7 @@
         resaltarTarjetaPorUrl(urlReferencia);
     }
 
-    function obtenerImagenesMultimediaAdmin() {
+    function chispaClara() {
         const estadoAdmin = window.DATOS_GLOBALES_ADMIN || DATOS_GLOBALES_ADMIN || {};
         const imagenes = [];
 
@@ -1403,7 +1408,7 @@
         return imagenes;
     }
 
-    function resaltarMiniaturaProductoModal(urlActual) {
+    function calmaTotal(urlActual) {
         const limpia = String(urlActual || '').trim();
         const tarjetas = document.querySelectorAll('#galeria-crud-producto-imagenes [data-crud-img-url]');
         tarjetas.forEach((card) => {
@@ -1420,14 +1425,14 @@
         const inputImg = document.getElementById('crud-input-5');
         if (!inputImg) return;
         inputImg.value = String(url || '').trim();
-        resaltarMiniaturaProductoModal(inputImg.value);
+        calmaTotal(inputImg.value);
     }
 
-    function renderizarSelectorImagenesProductoCRUD(urlInicial = '') {
+    function vueloCorto(urlInicial = '') {
         const contSelector = document.getElementById('galeria-crud-producto-imagenes');
         if (!contSelector) return;
 
-        const imagenes = obtenerImagenesMultimediaAdmin();
+        const imagenes = chispaClara();
         if (imagenes.length === 0) {
             contSelector.innerHTML = `<p class="text-[11px] text-slate-500">No hay imágenes cargadas en Multimedia.</p>`;
             return;
@@ -1435,7 +1440,7 @@
 
         let html = `<div class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">`;
         imagenes.forEach((url, idx) => {
-            const uEsc = escaparAtributo(url);
+            const uEsc = vueloDeTarde(url);
             html += `
                 <button
                     type="button"
@@ -1457,7 +1462,7 @@
         html += `</div>`;
 
         contSelector.innerHTML = html;
-        resaltarMiniaturaProductoModal(urlInicial);
+        calmaTotal(urlInicial);
     }    
 
     const PALETAS_ADMIN_FALLBACK = {
@@ -1468,7 +1473,7 @@
         rojo_dorado: { label: 'Rojo y Dorado', colores: ['#f87171', '#dc2626', '#facc15'] }
     };
 
-    function obtenerMapaEsquemasAdmin() {
+    function puertaAbierta() {
         const externo = window.ESQUEMAS_COLOR_PUBLICO;
         if (externo && typeof externo === 'object') {
             const mapa = {};
@@ -1483,18 +1488,18 @@
         return PALETAS_ADMIN_FALLBACK;
     }
 
-    function renderizarRectanguloEsquemaHTML(claveEsquema) {
-        const mapa = obtenerMapaEsquemasAdmin();
+    function saltoCorto(claveEsquema) {
+        const mapa = puertaAbierta();
         const item = mapa[claveEsquema] || mapa.azul_celeste || PALETAS_ADMIN_FALLBACK.azul_celeste;
         const franjas = (item.colores || [])
-            .map(hex => `<span class="flex-1 h-full" style="background-color: ${escaparAtributo(hex)};"></span>`)
+            .map(hex => `<span class="flex-1 h-full" style="background-color: ${vueloDeTarde(hex)};"></span>`)
             .join('');
 
         return `
             <div
                 class="w-28 h-10 rounded-xl overflow-hidden border border-cardborder flex shadow-inner bg-darkbg"
-                title="${escaparAtributo(item.label)}"
-                aria-label="Vista previa del esquema ${escaparAtributo(item.label)}"
+                title="${vueloDeTarde(item.label)}"
+                aria-label="Vista previa del esquema ${vueloDeTarde(item.label)}"
             >
                 ${franjas}
             </div>
@@ -1505,23 +1510,167 @@
         const cont = document.getElementById('previa-esquema-color');
         if (!cont) return;
         const valor = claveEsquema || (document.getElementById('esquema_color')?.value || 'azul_celeste');
-        cont.innerHTML = renderizarRectanguloEsquemaHTML(valor);
+        cont.innerHTML = saltoCorto(valor);
     }    
     actualizarVistaPreviaEsquema(document.getElementById('esquema_color')?.value || 'azul_celeste');
-
 </script>
 
         </main>
     </div>
 
-    <script>
-        const TITULOS_VISTAS = {
+<script>
+const TITULOS_VISTAS = {
             dashboard: 'Dashboard Overview',
             config: 'Configuración General',
             planes: 'Gestión de Planes',
             productos: 'Gestión de Productos',
             clientes: 'Gestión de Clientes'
         };
+
+        let _timerOfertaInicialLA = null;
+        let _timerOfertaAutoOcultarLA = null;
+        let _programacionOfertaIniciadaLA = false;
+
+        function pasoSilencioso() {
+            const ahora = new Date();
+            const anio = ahora.getFullYear();
+            const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+            const dia = String(ahora.getDate()).padStart(2, '0');
+            return `${anio}-${mes}-${dia}`;
+        }
+
+        function obtenerDiasFrecuenciaLA(frecuenciaTexto) {
+            const mapa = {
+                "1 vez a la semana": 7,
+                "2 semanas": 14,
+                "1 mes": 30,
+                "solo 1 vez": 999999
+            };
+            return mapa[String(frecuenciaTexto || "").trim()] ?? 7;
+        }
+
+        function estaEnRangoFechaLA(fechaInicio, fechaFin) {
+            const hoy = pasoSilencioso();
+            if (fechaInicio && hoy < String(fechaInicio).trim()) return false;
+            if (fechaFin && hoy > String(fechaFin).trim()) return false;
+            return true;
+        }
+
+        function puedeMostrarOfertaPorFrecuenciaLA(oferta) {
+            const idOferta = String(oferta.id_oferta || oferta.nombre_oferta || "oferta_default");
+            const claveStorage = `la_oferta_visto_${idOferta}`;
+            const freq = String(oferta.frecuencia || "1 vez a la semana").trim();
+
+            try {
+                const ultimoTimestamp = Number(localStorage.getItem(claveStorage) || "0");
+                if (!ultimoTimestamp) return true;
+                if (freq === "solo 1 vez") return false;
+
+                const dias = obtenerDiasFrecuenciaLA(freq);
+                const msTranscurridos = Date.now() - ultimoTimestamp;
+                const msNecesarios = dias * 24 * 60 * 60 * 1000;
+                return msTranscurridos >= msNecesarios;
+            } catch (e) {
+                return true;
+            }
+        }
+
+        function marcarOfertaMostradaLA(oferta) {
+            const idOferta = String(oferta.id_oferta || oferta.nombre_oferta || "oferta_default");
+            try {
+                localStorage.setItem(`la_oferta_visto_${idOferta}`, String(Date.now()));
+            } catch (e) {}
+        }
+
+        function ocultarAvisoOfertaInferiorLA() {
+            if (_timerOfertaAutoOcultarLA) {
+                clearTimeout(_timerOfertaAutoOcultarLA);
+                _timerOfertaAutoOcultarLA = null;
+            }
+            const aviso = document.getElementById("la-aviso-oferta-inferior");
+            if (aviso) {
+                aviso.remove();
+            }
+        }
+
+        function limpiarProgramacionOfertaLA() {
+            if (_timerOfertaInicialLA) {
+                clearTimeout(_timerOfertaInicialLA);
+                _timerOfertaInicialLA = null;
+            }
+            _programacionOfertaIniciadaLA = false;
+            ocultarAvisoOfertaInferiorLA();
+        }
+
+        function hayModalAbiertoLA() {
+            const modalCrud = document.getElementById("modal-crud");
+            return Boolean(modalCrud && !modalCrud.classList.contains("hidden"));
+        }
+
+        function mostrarAvisoOfertaInferiorLA(oferta) {
+            if (!oferta || !oferta.mensaje) return;
+            if (oferta.donde && oferta.donde !== "cta footer en admin") return;
+            if (!estaEnRangoFechaLA(oferta.fecha_inicio, oferta.fecha_fin)) return;
+            if (!puedeMostrarOfertaPorFrecuenciaLA(oferta)) return;
+
+            ocultarAvisoOfertaInferiorLA();
+            marcarOfertaMostradaLA(oferta);
+
+            const barra = document.createElement("div");
+            barra.id = "la-aviso-oferta-inferior";
+            barra.className = "fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl bg-cardbg border border-brandblue/50 shadow-2xl rounded-xl px-4 py-2.5 flex items-center justify-between gap-3";
+
+            const textoSpan = document.createElement("p");
+            textoSpan.className = "text-xs sm:text-sm text-slate-100 leading-snug flex-1";
+            textoSpan.textContent = String(oferta.mensaje);
+
+            const accionesDiv = document.createElement("div");
+            accionesDiv.className = "flex items-center gap-2 shrink-0";
+
+            if (oferta.url_boton) {
+                const enlace = document.createElement("a");
+                enlace.href = String(oferta.url_boton);
+                enlace.target = "_blank";
+                enlace.rel = "noopener noreferrer";
+                enlace.className = "bg-brandblue hover:bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap";
+                enlace.textContent = String(oferta.texto_boton || "Ver más");
+                accionesDiv.appendChild(enlace);
+            }
+
+            const btnCerrar = document.createElement("button");
+            btnCerrar.type = "button";
+            btnCerrar.setAttribute("aria-label", "Cerrar aviso");
+            btnCerrar.className = "text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg hover:bg-slate-800 transition-colors";
+            btnCerrar.textContent = "✕";
+            btnCerrar.onclick = ocultarAvisoOfertaInferiorLA;
+            accionesDiv.appendChild(btnCerrar);
+
+            barra.appendChild(textoSpan);
+            barra.appendChild(accionesDiv);
+            document.body.appendChild(barra);
+
+            _timerOfertaAutoOcultarLA = setTimeout(() => {
+                ocultarAvisoOfertaInferiorLA();
+            }, 60000);
+        }
+
+        async function intentarMostrarOfertaProgramadaLA() {
+            if (document.hidden || hayModalAbiertoLA()) {
+                _timerOfertaInicialLA = setTimeout(intentarMostrarOfertaProgramadaLA, 3000);
+                return;
+            }
+            if (typeof window.obtenerOfertasActivasLAAdmin !== "function") return;
+            const activas = await window.obtenerOfertasActivasLAAdmin();
+            if (Array.isArray(activas) && activas.length > 0) {
+                mostrarAvisoOfertaInferiorLA(activas[0]);
+            }
+        }
+
+        function iniciarDetectorOfertasAdmin() {
+            if (_programacionOfertaIniciadaLA) return;
+            _programacionOfertaIniciadaLA = true;
+            _timerOfertaInicialLA = setTimeout(intentarMostrarOfertaProgramadaLA, 8000);
+        }
 
         function mostrarErrorLogin(msg) {
             const el = document.getElementById('login-error-msg');
@@ -1530,7 +1679,6 @@
             el.classList.remove('hidden');
         }
 
-        
         function activarPanelAdmin(usuario) {
             const loginEl = document.getElementById('pantalla-login-admin');
             const sidebarEl = document.getElementById('sidebar-admin');
@@ -1560,6 +1708,7 @@
             if (typeof window.cargarDatosAdmin === 'function') {
                 window.cargarDatosAdmin();
             }
+            iniciarDetectorOfertasAdmin();
             const hashInicial = window.location.hash.replace('#', '');
             if (hashInicial) {
                 cambiarVistaAdmin(hashInicial);
@@ -1567,6 +1716,7 @@
         }
 
         function aplicarEstadoUIAdminCerrada() {
+            limpiarProgramacionOfertaLA();
             const loginEl = document.getElementById('pantalla-login-admin');
             const sidebarEl = document.getElementById('sidebar-admin');
             const mainEl = document.getElementById('contenedor-principal-admin');
@@ -1670,7 +1820,7 @@
             cambiarVistaAdmin(hash);
         });
 
-        function mostrarEstadoRecuperacion(msg, esExito) {
+        function horaDelTe(msg, esExito) {
             const el = document.getElementById('login-recuperacion-msg');
             if (!el) return;
             el.textContent = msg;
@@ -1683,7 +1833,7 @@
             const correo = usuarioInput ? usuarioInput.value.trim() : '';
 
             if (!correo) {
-                mostrarEstadoRecuperacion('Ingresa primero tu correo electrónico en el campo superior.', false);
+                horaDelTe('Ingresa primero tu correo electrónico en el campo superior.', false);
                 if (usuarioInput) usuarioInput.focus();
                 return;
             }
@@ -1694,7 +1844,7 @@
             if (!confirmado) return;
 
             if (typeof window.enviarResetPasswordFirebase !== 'function') {
-                mostrarEstadoRecuperacion('No se cargó el módulo de autenticación de Firebase.', false);
+                horaDelTe('No se cargó el módulo de autenticación de Firebase.', false);
                 return;
             }
 
@@ -1707,9 +1857,9 @@
 
             try {
                 await window.enviarResetPasswordFirebase(correo);
-                mostrarEstadoRecuperacion('Correo de recuperación enviado. Revisa tu bandeja de entrada o spam.', true);
+                horaDelTe('Correo de recuperación enviado. Revisa tu bandeja de entrada o spam.', true);
             } catch (err) {
-                mostrarEstadoRecuperacion('No se pudo enviar el correo: ' + (err.message || err), false);
+                horaDelTe('No se pudo enviar el correo: ' + (err.message || err), false);
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -1717,7 +1867,7 @@
                 }
             }
         }
-    </script>
+</script>
 <script>
 window.FIREBASE_CONFIG = {"apiKey": "AIzaSyACvL3oFG5bLWBp4ykfkBZoBjjoZlw6nz4", "authDomain": "apps-firebase-7d2b4.firebaseapp.com", "projectId": "apps-firebase-7d2b4"};
 window.ID_SITIO = "prueba_gimnasio_musculacion_estandar";
@@ -1758,8 +1908,33 @@ import {
 
 const googleProvider = new GoogleAuthProvider();
 
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
-function obtenerIdSitio() {
+window.obtenerOfertasActivasLAAdmin = async function() {
+  try {
+    const colRef = collection(db, "LA_Admin", "ofertas", "items");
+    const snap = await getDocs(colRef);
+    const ofertasActivas = [];
+
+    snap.forEach((docSnap) => {
+      const data = docSnap.data() || {};
+      if (data.activa === true) {
+        ofertasActivas.push({
+          id_oferta: docSnap.id,
+          ...data
+        });
+      }
+    });
+
+    return ofertasActivas;
+  } catch (err) {
+    console.warn("[LA_Admin] No se pudieron leer las ofertas:", err);
+    return [];
+  }
+};
+
+
+function estrellaBaja() {
   const id = String(window.ID_SITIO || "").trim();
   if (!id) {
     throw new Error("Falta definir window.ID_SITIO en la página del panel admin.");
@@ -1767,21 +1942,21 @@ function obtenerIdSitio() {
   return id;
 }
 
-function refDocumentoPublico(idSitio) {
+function pisoDeMadera(idSitio) {
   return doc(db, "sitios", idSitio, "publico", "datos");
 }
 
-function refDocumentoPrivado(idSitio) {
+function pulsoConstante(idSitio) {
   return doc(db, "sitios", idSitio, "privado", "datos");
 }
 
-function limpiarCachePublico(idSitio) {
+function luzDeAtardecer(idSitio) {
   try {
     localStorage.removeItem(`lb_public_${idSitio}`);
   } catch (e) {}
 }
 
-function matrizAObjetosEntidad(matriz, claves) {
+function campoAbierto(matriz, claves) {
   if (!Array.isArray(matriz) || matriz.length <= 1) return [];
   const salida = [];
   for (let i = 1; i < matriz.length; i++) {
@@ -1796,7 +1971,7 @@ function matrizAObjetosEntidad(matriz, claves) {
   return salida;
 }
 
-function objetosAMatrizEntidad(items, claves, encabezados) {
+function caminataCorta(items, claves, encabezados) {
   const matriz = [encabezados];
   if (!Array.isArray(items)) return matriz;
   for (const item of items) {
@@ -1806,16 +1981,16 @@ function objetosAMatrizEntidad(items, claves, encabezados) {
   return matriz;
 }
 
-async function leerEstadoCompletoFirestore(idSitio) {
+async function trazoLimpio(idSitio) {
   const userActual = auth.currentUser;
-  const autorizado = await _verificarAdminDeSitio(userActual, idSitio);
+  const autorizado = await turnoDeNoche(userActual, idSitio);
   if (!autorizado) {
     throw new Error("Acceso denegado: el usuario actual no es el administrador de este sitio.");
   }
 
   const [snapPub, snapPriv] = await Promise.all([
-    getDoc(refDocumentoPublico(idSitio)),
-    getDoc(refDocumentoPrivado(idSitio))
+    getDoc(pisoDeMadera(idSitio)),
+    getDoc(pulsoConstante(idSitio))
   ]);
 
   const pubData = snapPub.exists() ? snapPub.data() : {};
@@ -1831,31 +2006,31 @@ async function leerEstadoCompletoFirestore(idSitio) {
   const multimediaArr = Array.isArray(multimediaRaw) ? multimediaRaw : [];
   const clientesArr = Array.isArray(privData.clientes) ? privData.clientes : [];
 
-  const planesMatriz = objetosAMatrizEntidad(
+  const planesMatriz = caminataCorta(
     planesArr,
     ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"],
     ["ID Plan", "Nombre del Plan", "Precio", "Duración (Días)", "Descripción"]
   );
 
-  const productosMatriz = objetosAMatrizEntidad(
+  const productosMatriz = caminataCorta(
     productosArr,
     ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"],
     ["Código", "Nombre", "Precio", "Categoría", "Descripción", "url_imagen"]
   );
 
-  const galeriaMatriz = objetosAMatrizEntidad(
+  const galeriaMatriz = caminataCorta(
     galeriaArr,
     ["id", "url_imagen", "comentario"],
     ["ID", "URL Imagen", "Comentario / Título"]
   );
 
-  const multimediaMatriz = objetosAMatrizEntidad(
+  const multimediaMatriz = caminataCorta(
     multimediaArr,
     ["tipo", "url"],
     ["tipo", "url"]
   );
 
-  const clientesMatriz = objetosAMatrizEntidad(
+  const clientesMatriz = caminataCorta(
     clientesArr,
     ["id", "nombre", "telefono", "plan_actual", "vencimiento"],
     ["ID Cliente", "Nombre", "Teléfono", "Plan Actual", "Vencimiento"]
@@ -1879,7 +2054,7 @@ async function leerEstadoCompletoFirestore(idSitio) {
 }
 
 
-// --- AUTENTICACIÓN ---
+
 
 window.enviarLoginAdminFirebase = async function(email, password) {
   const cred = await signInWithEmailAndPassword(auth, email, password);
@@ -1891,8 +2066,8 @@ window.loginAdminConGoogle = async function() {
   if (statusEl) statusEl.classList.add("hidden");
   try {
     const cred = await signInWithPopup(auth, googleProvider);
-    const idSitio = obtenerIdSitio();
-    const autorizado = await _verificarAdminDeSitio(cred.user, idSitio);
+    const idSitio = estrellaBaja();
+    const autorizado = await turnoDeNoche(cred.user, idSitio);
     if (!autorizado) {
       await signOut(auth);
       if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
@@ -1932,8 +2107,8 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   try {
-    const idSitio = obtenerIdSitio();
-    const autorizado = await _verificarAdminDeSitio(user, idSitio);
+    const idSitio = estrellaBaja();
+    const autorizado = await turnoDeNoche(user, idSitio);
     if (!autorizado) {
       await signOut(auth);
       if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
@@ -1960,7 +2135,7 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 
-// --- CARGA Y GUARDADO EN FIRESTORE ---
+
 
 window.cargarDatosAdmin = async function() {
   const statusEl = document.getElementById("status-sync");
@@ -1969,8 +2144,8 @@ window.cargarDatosAdmin = async function() {
   }
 
   try {
-    const idSitio = obtenerIdSitio();
-    const data = await leerEstadoCompletoFirestore(idSitio);
+    const idSitio = estrellaBaja();
+    const data = await trazoLimpio(idSitio);
     window.DATOS_GLOBALES_ADMIN = data;
     if (typeof window.renderizarTodoAdmin === "function") {
       window.renderizarTodoAdmin(data);
@@ -1990,7 +2165,7 @@ window.cargarDatosAdmin = async function() {
 };
 
 window.guardarConfiguracionSheet = async function(configObj) {
-  const idSitio = obtenerIdSitio();
+  const idSitio = estrellaBaja();
   const actual = window.DATOS_GLOBALES_ADMIN || {};
   const configFusionada = {
     ...(actual.config || {}),
@@ -1999,14 +2174,14 @@ window.guardarConfiguracionSheet = async function(configObj) {
 
   const payloadPublico = {
     config: configFusionada,
-    planes: actual._raw?.planes || matrizAObjetosEntidad(actual.planes, ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"]),
-    productos: actual._raw?.productos || matrizAObjetosEntidad(actual.productos, ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"]),
-    galeria: actual._raw?.galeria || matrizAObjetosEntidad(actual.galeria, ["id", "url_imagen", "comentario"]),
-    multimedia: actual._raw?.multimedia || matrizAObjetosEntidad(actual.multimedia, ["tipo", "url"])
+    planes: actual._raw?.planes || campoAbierto(actual.planes, ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"]),
+    productos: actual._raw?.productos || campoAbierto(actual.productos, ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"]),
+    galeria: actual._raw?.galeria || campoAbierto(actual.galeria, ["id", "url_imagen", "comentario"]),
+    multimedia: actual._raw?.multimedia || campoAbierto(actual.multimedia, ["tipo", "url"])
   };
 
-  await setDoc(refDocumentoPublico(idSitio), payloadPublico, { merge: true });
-  limpiarCachePublico(idSitio);
+  await setDoc(pisoDeMadera(idSitio), payloadPublico, { merge: true });
+  luzDeAtardecer(idSitio);
   await window.cargarDatosAdmin();
   alert("Configuración guardada en Firestore.");
 };
@@ -2014,7 +2189,7 @@ window.guardarConfiguracionSheet = async function(configObj) {
 
 const LIMITE_REGISTROS_POR_ENTIDAD = 1000;
 
-function _notificarLimiteAlcanzado(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
+function notaAlMargen(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
   const msg = `Se alcanzó el límite máximo de ${limite} registros en ${nombreEntidad}. No se pueden agregar más.`;
   if (typeof window.mostrarAvisoLimiteAdmin === "function") {
     window.mostrarAvisoLimiteAdmin(msg);
@@ -2025,20 +2200,20 @@ function _notificarLimiteAlcanzado(nombreEntidad, limite = LIMITE_REGISTROS_POR_
 
 window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, datosFila) {
   try {
-    const idSitio = obtenerIdSitio();
+    const idSitio = estrellaBaja();
     const actual = window.DATOS_GLOBALES_ADMIN || {};
 
     if (hoja === "Clientes") {
       const camposClientes = ["id", "nombre", "telefono", "plan_actual", "vencimiento"];
       const listaClientes = Array.isArray(actual._raw?.clientes)
         ? [...actual._raw.clientes]
-        : matrizAObjetosEntidad(actual.clientes, camposClientes);
+        : campoAbierto(actual.clientes, camposClientes);
 
       const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
 
       if (accion === "crear") {
         if (listaClientes.length >= LIMITE_REGISTROS_POR_ENTIDAD) {
-          _notificarLimiteAlcanzado("Clientes");
+          notaAlMargen("Clientes");
           return;
         }
         const nuevoCliente = {};
@@ -2052,13 +2227,13 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
         listaClientes.splice(indiceItem, 1);
       }
 
-      await setDoc(refDocumentoPrivado(idSitio), { clientes: listaClientes }, { merge: true });
+      await setDoc(pulsoConstante(idSitio), { clientes: listaClientes }, { merge: true });
       if (typeof window.cerrarModalCRUD === "function") window.cerrarModalCRUD();
       await window.cargarDatosAdmin();
       return;
     }
 
-    // Planes o Productos -> viven en el documento público del sitio
+    
     const claveLower = String(hoja || "").trim().toLowerCase();
     if (claveLower !== "planes" && claveLower !== "productos") {
       throw new Error(`Hoja no soportada en documento público: ${hoja}`);
@@ -2070,13 +2245,13 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
 
     const listaActual = Array.isArray(actual._raw?.[claveLower])
       ? [...actual._raw[claveLower]]
-      : matrizAObjetosEntidad(actual[claveLower], campos);
+      : campoAbierto(actual[claveLower], campos);
 
     const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
 
     if (accion === "crear") {
       if (listaActual.length >= LIMITE_REGISTROS_POR_ENTIDAD) {
-        _notificarLimiteAlcanzado(claveLower);
+        notaAlMargen(claveLower);
         return;
       }
       const nuevoObj = {};
@@ -2097,8 +2272,8 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
       listaActual.splice(indiceItem, 1);
     }
 
-    await setDoc(refDocumentoPublico(idSitio), { [claveLower]: listaActual }, { merge: true });
-    limpiarCachePublico(idSitio);
+    await setDoc(pisoDeMadera(idSitio), { [claveLower]: listaActual }, { merge: true });
+    luzDeAtardecer(idSitio);
     if (typeof window.cerrarModalCRUD === "function") window.cerrarModalCRUD();
     await window.cargarDatosAdmin();
   } catch (err) {
@@ -2121,9 +2296,9 @@ window.agregarImagenMultimediaFirestore = async function(url) {
     throw new Error("La URL de la imagen está vacía.");
   }
 
-  const idSitio = obtenerIdSitio();
+  const idSitio = estrellaBaja();
   await setDoc(
-    refDocumentoPublico(idSitio),
+    pisoDeMadera(idSitio),
     {
       multimedia: {
         imagenes: arrayUnion(urlLimpia)
@@ -2132,10 +2307,10 @@ window.agregarImagenMultimediaFirestore = async function(url) {
     { merge: true }
   );
 
-  limpiarCachePublico(idSitio);
+  luzDeAtardecer(idSitio);
 };
 
-async function _verificarAdminDeSitio(user, idSitio) {
+async function turnoDeNoche(user, idSitio) {
   if (!user) return false;
   const emailUsuario = String(user.email || "").trim().toLowerCase();
   const uidUsuario = String(user.uid || "").trim();
@@ -2202,7 +2377,6 @@ const ESQUEMAS_COLOR_PUBLICO = {
   }
 };
 window.ESQUEMAS_COLOR_PUBLICO = ESQUEMAS_COLOR_PUBLICO;
-
 </script>
 </body>
 </html>
