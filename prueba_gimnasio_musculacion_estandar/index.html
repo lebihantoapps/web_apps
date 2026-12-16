@@ -273,7 +273,7 @@ const LIMITE_POR_BLOQUE = 12;
         cambiarVista(hash);
     });
 
-    function brisaDelRio(config) {
+    function llaveMaestra(config) {
         if (!config) return;
 
         const appTitulo = document.getElementById('app-titulo');
@@ -300,8 +300,8 @@ const LIMITE_POR_BLOQUE = 12;
         const mediaInicioUrl = (config.imagen_o_video_inicio && String(config.imagen_o_video_inicio).trim())
             ? String(config.imagen_o_video_inicio).trim()
             : (primeraImagenMultimedia || 'https://res.cloudinary.com/kq3gabd9/video/upload/v1795386181/gym_vid_5.mp4');
-        if (typeof mesaRedonda === 'function') {
-            mesaRedonda(mediaInicioUrl);
+        if (typeof sombraFria === 'function') {
+            sombraFria(mediaInicioUrl);
         }
 
         const secUbicacion = document.getElementById('seccion-ubicacion-publica');
@@ -487,7 +487,7 @@ const LIMITE_POR_BLOQUE = 12;
         window.aplicarEsquemaPublico(config.esquema_color || 'azul_celeste');
     }
 
-    function pasoFirmeSur(texto) {
+    function vueloCorto(texto) {
         return String(texto || '')
             .toLowerCase()
             .normalize('NFD')
@@ -533,7 +533,7 @@ const LIMITE_POR_BLOQUE = 12;
         controles.appendChild(botonMas);
         container.insertAdjacentElement('afterend', controles);
 
-        function chispaClara() {
+        function pisoDeMadera() {
             const restantes = items.length - indiceActual;
             if (restantes <= 0) {
                 controles.remove();
@@ -545,7 +545,7 @@ const LIMITE_POR_BLOQUE = 12;
             botonMas.textContent = `${textoBoton} (+${proximoLote})`;
         }
 
-        function vueloCorto() {
+        function notaAlMargen() {
             const fin = Math.min(indiceActual + limite, items.length);
             const fragmento = document.createDocumentFragment();
 
@@ -561,14 +561,14 @@ const LIMITE_POR_BLOQUE = 12;
                 window.aplicarEsquemaPublico(esquemaColor || 'azul_celeste');
             }
 
-            chispaClara();
+            pisoDeMadera();
         }
 
-        botonMas.addEventListener('click', vueloCorto);
-        vueloCorto();
+        botonMas.addEventListener('click', notaAlMargen);
+        notaAlMargen();
     };
 
-    function notaAlMargen(data) {
+    function ritmoTranquilo(data) {
         const container = document.getElementById('contenedor-productos');
         if (!container) return;
 
@@ -589,7 +589,7 @@ const LIMITE_POR_BLOQUE = 12;
         for (let i = 1; i < data.productos.length; i++) {
             const fila = data.productos[i];
             if (Array.isArray(fila) && fila[1]) {
-                const textoIndexado = pasoFirmeSur([
+                const textoIndexado = vueloCorto([
                     fila[0], 
                     fila[1], 
                     fila[3], 
@@ -607,7 +607,7 @@ const LIMITE_POR_BLOQUE = 12;
 
         if (inputBuscador) inputBuscador.disabled = false;
 
-        function rutaSimple(item) {
+        function solDeInvierno(item) {
             const [, nombreProd, precio, categoria, desc, urlImagen] = item.fila;
             const enlaceAccion = window.construirEnlaceDerivacion(
                 data.config,
@@ -638,9 +638,9 @@ const LIMITE_POR_BLOQUE = 12;
             return card;
         }
 
-        function vueloDeTarde() {
+        function rumboFijo() {
             const consultaCruda = inputBuscador ? inputBuscador.value : '';
-            const consulta = pasoFirmeSur(consultaCruda);
+            const consulta = vueloCorto(consultaCruda);
             const terminos = consulta ? consulta.split(/\s+/).filter(Boolean) : [];
 
             if (btnLimpiar) {
@@ -682,26 +682,26 @@ const LIMITE_POR_BLOQUE = 12;
                 textoBoton: 'Cargar más productos',
                 esquemaColor: data.config && data.config.esquema_color,
                 idPrefijo: 'productos',
-                renderItem: rutaSimple
+                renderItem: solDeInvierno
             });
         }
 
         if (inputBuscador) {
-            inputBuscador.oninput = vueloDeTarde;
+            inputBuscador.oninput = rumboFijo;
         }
 
         if (btnLimpiar && inputBuscador) {
             btnLimpiar.onclick = () => {
                 inputBuscador.value = '';
-                vueloDeTarde();
+                rumboFijo();
                 inputBuscador.focus();
             };
         }
 
-        vueloDeTarde();
+        rumboFijo();
     }
 
-    function pulsoConstante(data) {
+    function piedraBlanca(data) {
         const container = document.getElementById('contenedor-galeria');
         if (!container) return;
 
@@ -765,15 +765,15 @@ const LIMITE_POR_BLOQUE = 12;
         });
     }
 
-    function brilloSuave(fnObtenerDatos) {
+    function pasoSilencioso(fnObtenerDatos) {
         const procesarTodo = function(data) {
             window.__ULTIMOS_DATOS_PUBLICOS__ = data;
-            pulsoConstante(data);
-            brisaDelRio(data.config);
+            piedraBlanca(data);
+            llaveMaestra(data.config);
             if (typeof window.renderizarNicho === 'function') {
                 window.renderizarNicho(data);
             }
-            notaAlMargen(data);
+            ritmoTranquilo(data);
 
             const hashInicial = window.location.hash.replace('#', '');
             if (hashInicial) {
@@ -794,28 +794,28 @@ const LIMITE_POR_BLOQUE = 12;
             });
     }
 
-    function vientoSur() {
+    function calmaTotal() {
         if (window.__CARGA_PUBLICA_INICIADA__) return;
         window.__CARGA_PUBLICA_INICIADA__ = true;
 
         if (typeof window.obtenerDatosPublicosSitio === "function") {
-            brilloSuave(window.obtenerDatosPublicosSitio);
+            pasoSilencioso(window.obtenerDatosPublicosSitio);
         } else {
             window.addEventListener("lb:public-firestore-ready", function(ev) {
                 const fn = (ev && ev.detail && ev.detail.obtenerDatosPublicosSitio) || window.obtenerDatosPublicosSitio;
                 if (typeof fn === "function") {
-                    brilloSuave(fn);
+                    pasoSilencioso(fn);
                 }
             }, { once: true });
         }
     }
 
-    document.addEventListener("DOMContentLoaded", vientoSur);
+    document.addEventListener("DOMContentLoaded", calmaTotal);
     if (document.readyState !== "loading") {
-        vientoSur();
+        calmaTotal();
     }
 
-    function mesaRedonda(url) {
+    function sombraFria(url) {
         const mediaWrap = document.getElementById('hero-inicio-media');
         if (!mediaWrap) return;
 
@@ -919,12 +919,12 @@ const ESQUEMAS_COLOR_PUBLICO = {
     precioColor: "#facc15"
   }
 };
-function luzDeAtardecer() {
+function nubeDeVerano() {
   return ESQUEMAS_COLOR_PUBLICO;
 }
 
 
-function pisoDeMadera(items, columnas) {
+function puertaAbierta(items, columnas) {
   if (Array.isArray(items) && items.length > 0 && Array.isArray(items[0])) {
     return items;
   }
@@ -939,7 +939,7 @@ function pisoDeMadera(items, columnas) {
 }
 
 
-function trazoLimpio(rawData) {
+function ecoLejano(rawData) {
   const d = rawData || {};
   const multimediaObj = d.multimedia && typeof d.multimedia === "object" && !Array.isArray(d.multimedia)
     ? {
@@ -950,14 +950,14 @@ function trazoLimpio(rawData) {
 
   return {
     config: d.config && typeof d.config === "object" ? d.config : {},
-    planes: pisoDeMadera(d.planes, [
+    planes: puertaAbierta(d.planes, [
       "id_plan",
       "nombre",
       "precio",
       "duracion_dias",
       "descripcion"
     ]),
-    productos: pisoDeMadera(d.productos, [
+    productos: puertaAbierta(d.productos, [
       "codigo",
       "nombre",
       "precio",
@@ -965,7 +965,7 @@ function trazoLimpio(rawData) {
       "descripcion",
       "url_imagen"
     ]),
-    galeria: pisoDeMadera(d.galeria, [
+    galeria: puertaAbierta(d.galeria, [
       "id",
       "url_imagen",
       "comentario"
@@ -985,7 +985,7 @@ async function obtenerDatosPublicosSitio(idSitio, { forzarRed = true } = {}) {
     try {
       const cached = localStorage.getItem(claveCache);
       if (cached) {
-        return trazoLimpio(JSON.parse(cached));
+        return ecoLejano(JSON.parse(cached));
       }
     } catch (e) {
       
@@ -999,7 +999,7 @@ async function obtenerDatosPublicosSitio(idSitio, { forzarRed = true } = {}) {
     throw new Error(`No existe el documento sitios/${sitioLimpio}/publico/datos en Firestore.`);
   }
 
-  const normalizado = trazoLimpio(snap.data());
+  const normalizado = ecoLejano(snap.data());
 
   try {
     localStorage.setItem(claveCache, JSON.stringify(normalizado));
