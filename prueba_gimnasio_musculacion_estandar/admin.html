@@ -560,7 +560,7 @@ let DATOS_GLOBALES_ADMIN = {};
         }
     }
 
-    function piedraBlanca(hoja) {
+    function rutaSimple(hoja) {
         const key = hoja.toLowerCase();
         const matriz = DATOS_GLOBALES_ADMIN[key] || [];
         const conf = PREFIJOS_HOJAS[hoja] || { prefijo: 'ID-', digitos: 3 };
@@ -604,9 +604,9 @@ let DATOS_GLOBALES_ADMIN = {};
         document.getElementById('metric-productos').innerText = data.productos ? Math.max(0, data.productos.length - 1) : 0;
         document.getElementById('metric-planes').innerText = (data.planes ? Math.max(0, data.planes.length - 1) : 0) + " Planes";
 
-        brilloSuave('Planes', data.planes, 'tabla-planes');
-        brilloSuave('Productos', data.productos, 'tabla-productos');
-        brilloSuave('Clientes', data.clientes, 'tabla-clientes');
+        gotaDeAgua('Planes', data.planes, 'tabla-planes');
+        gotaDeAgua('Productos', data.productos, 'tabla-productos');
+        gotaDeAgua('Clientes', data.clientes, 'tabla-clientes');
 
         if (config.direccion_texto !== undefined && document.getElementById('direccion_texto')) {
             document.getElementById('direccion_texto').value = config.direccion_texto || '';
@@ -620,11 +620,11 @@ let DATOS_GLOBALES_ADMIN = {};
         if (config.mapa_embed_url !== undefined && document.getElementById('mapa_embed_url')) {
             document.getElementById('mapa_embed_url').value = config.mapa_embed_url || '';
         }
-        estrellaBaja(data.multimedia, config.imagen_o_video_inicio);
+        cafeYCodigo(data.multimedia, config.imagen_o_video_inicio);
     }
 
 
-    function brilloSuave(nombreHoja, matriz, tbodyId) {
+    function gotaDeAgua(nombreHoja, matriz, tbodyId) {
         const tbody = document.getElementById(tbodyId);
         if (!tbody) return;
         tbody.innerHTML = '';
@@ -646,7 +646,7 @@ let DATOS_GLOBALES_ADMIN = {};
             const celdaImagenHtml = esProductos
                 ? `<td class="py-3 px-3">
                     ${urlImgProd
-                        ? `<img src="${faroLejano(urlImgProd)}" alt="${faroLejano(fila[1] || 'Producto')}" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-cardborder bg-slate-900">`
+                        ? `<img src="${sombraFria(urlImgProd)}" alt="${sombraFria(fila[1] || 'Producto')}" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-cardborder bg-slate-900">`
                         : `<span class="text-xs text-slate-500">-</span>`}
                    </td>`
                 : '';
@@ -673,7 +673,7 @@ let DATOS_GLOBALES_ADMIN = {};
         }
     }
 
-    function rutaSimple(valor) {
+    function luzDeAtardecer(valor) {
         if (!valor) return '';
         const str = String(valor).trim();
         if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
@@ -713,7 +713,7 @@ let DATOS_GLOBALES_ADMIN = {};
         }
 
         if (!codigoAsignado) {
-            codigoAsignado = piedraBlanca(hoja);
+            codigoAsignado = rutaSimple(hoja);
         }
 
         ESTADO_MODAL = { hoja, accion, filaIndex, codigoActual: codigoAsignado };
@@ -735,11 +735,11 @@ let DATOS_GLOBALES_ADMIN = {};
                     if (!nombrePlan) continue;
                     const selected = (nombrePlan === val) ? 'selected' : '';
                     if (selected) planEncontrado = true;
-                    optionsHtml += `<option value="${faroLejano(nombrePlan)}" ${selected}>${faroLejano(nombrePlan)}</option>`;
+                    optionsHtml += `<option value="${sombraFria(nombrePlan)}" ${selected}>${sombraFria(nombrePlan)}</option>`;
                 }
 
                 if (val && !planEncontrado) {
-                    optionsHtml += `<option value="${faroLejano(val)}" selected>${faroLejano(val)} (Plan eliminado - elija uno vigente)</option>`;
+                    optionsHtml += `<option value="${sombraFria(val)}" selected>${sombraFria(val)} (Plan eliminado - elija uno vigente)</option>`;
                 }
 
                 htmlInputs += `
@@ -751,15 +751,15 @@ let DATOS_GLOBALES_ADMIN = {};
                     </div>
                 `;
             } else if (campo.tipo === 'fecha') {
-                const fechaISO = rutaSimple(val);
+                const fechaISO = luzDeAtardecer(val);
                 htmlInputs += `
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">${campo.label}</label>
                         <div class="flex items-center gap-2">
-                            <input type="text" id="crud-input-${idx}" value="${faroLejano(fechaISO)}" readonly placeholder="AAAA-MM-DD" class="flex-1 bg-darkbg/70 border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-200 cursor-not-allowed focus:outline-none">
+                            <input type="text" id="crud-input-${idx}" value="${sombraFria(fechaISO)}" readonly placeholder="AAAA-MM-DD" class="flex-1 bg-darkbg/70 border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-200 cursor-not-allowed focus:outline-none">
                             <div class="relative inline-flex items-center justify-center bg-slate-800 hover:bg-slate-700 border border-cardborder text-sky-400 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer overflow-hidden" title="Seleccionar fecha">
                                 <i class="fa-regular fa-calendar-days pointer-events-none"></i>
-                                <input type="date" id="crud-picker-${idx}" value="${faroLejano(fechaISO)}" onchange="sincronizarFechaDesdePicker(${idx})" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <input type="date" id="crud-picker-${idx}" value="${sombraFria(fechaISO)}" onchange="sincronizarFechaDesdePicker(${idx})" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                             </div>
                         </div>
                     </div>
@@ -769,7 +769,7 @@ let DATOS_GLOBALES_ADMIN = {};
                     ? 'inputmode="numeric"'
                     : (campo.tipo === 'numero' ? 'inputmode="decimal"' : (campo.tipo === 'telefono' ? 'inputmode="tel"' : ''));
                 const oninputExtra = (hoja === 'Productos' && idx === 5)
-                    ? `; pisoDeMadera(this.value)`
+                    ? `; solDeInvierno(this.value)`
                     : '';
                 const selectorHtml = (hoja === 'Productos' && idx === 5)
                     ? `
@@ -783,7 +783,7 @@ let DATOS_GLOBALES_ADMIN = {};
                 htmlInputs += `
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">${campo.label}</label>
-                        <input type="text" ${inputModeAttr} id="crud-input-${idx}" value="${faroLejano(val)}" oninput="sanitizarEntrada(this, '${campo.tipo}')${oninputExtra}" class="w-full bg-darkbg border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                        <input type="text" ${inputModeAttr} id="crud-input-${idx}" value="${sombraFria(val)}" oninput="sanitizarEntrada(this, '${campo.tipo}')${oninputExtra}" class="w-full bg-darkbg border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
                         ${selectorHtml}
                     </div>
                 `;
@@ -794,7 +794,7 @@ let DATOS_GLOBALES_ADMIN = {};
 
         if (hoja === 'Productos') {
             const inputImgProd = document.getElementById('crud-input-5');
-            hoyComemosSushi(inputImgProd ? inputImgProd.value : '');
+            ecoSuave(inputImgProd ? inputImgProd.value : '');
         }
 
         const modal = document.getElementById('modal-crud');
@@ -803,7 +803,7 @@ let DATOS_GLOBALES_ADMIN = {};
     }
     
 
-    function pasoFirmeSur(hoja) {
+    function nubeDeVerano(hoja) {
         const campos = ESQUEMAS_HOJAS[hoja];
         const valores = [];
 
@@ -861,7 +861,7 @@ let DATOS_GLOBALES_ADMIN = {};
 
     async function confirmarGuardadoCRUD() {
         const { hoja, accion, filaIndex, codigoActual } = ESTADO_MODAL;
-        const valoresValidados = pasoFirmeSur(hoja);
+        const valoresValidados = nubeDeVerano(hoja);
         if (!valoresValidados) return;
 
         if (typeof window.gestionarRegistroSheet !== 'function') {
@@ -976,7 +976,7 @@ let DATOS_GLOBALES_ADMIN = {};
         }
     }
 
-    function pulsoConstante(msg, tipo = 'info') {
+    function puenteViejo(msg, tipo = 'info') {
         const el = document.getElementById('estado-agregar-imagen-url');
         if (!el) return;
         const clasesPorTipo = {
@@ -989,11 +989,11 @@ let DATOS_GLOBALES_ADMIN = {};
         el.classList.remove('hidden');
     }
 
-    function ecoSuave(url) {
+    function turnoDeNoche(url) {
         return /\.(mp4|webm|ogg|mov|avi|mkv|m3u8)(\?|#|$)/i.test(url);
     }
 
-    function caminataCorta(url, timeoutMs = 8000) {
+    function mareaAlta(url, timeoutMs = 8000) {
         return new Promise((resolve, reject) => {
             const img = new Image();
             let terminado = false;
@@ -1026,9 +1026,9 @@ let DATOS_GLOBALES_ADMIN = {};
         });
     }
 
-    async function vientoSur(url) {
+    async function hoyComemosSushi(url) {
         
-        await caminataCorta(url);
+        await mareaAlta(url);
 
         
         let pesoConocido = false;
@@ -1087,7 +1087,7 @@ let DATOS_GLOBALES_ADMIN = {};
         }
     }
 
-    async function trazoLimpio(url) {
+    async function pasoFirmeSur(url) {
         if (typeof window.agregarImagenMultimediaFirestore === 'function') {
             await window.agregarImagenMultimediaFirestore(url);
             return;
@@ -1107,7 +1107,7 @@ let DATOS_GLOBALES_ADMIN = {};
     }
 
 
-    function mareaAlta(url) {
+    function chispaVerde(url) {
         const limpia = String(url || '').trim();
         if (!limpia) return;
 
@@ -1147,7 +1147,7 @@ let DATOS_GLOBALES_ADMIN = {};
             ? document.getElementById('imagen_o_video_inicio').value.trim()
             : '';
 
-        estrellaBaja(base.multimedia, urlInicioActual);
+        cafeYCodigo(base.multimedia, urlInicioActual);
     }
 
     async function validarYAgregarImagenUrl() {
@@ -1157,7 +1157,7 @@ let DATOS_GLOBALES_ADMIN = {};
 
         const url = inputUrl.value.trim();
         if (!url) {
-            pulsoConstante('Escribe o pega la URL de una imagen antes de continuar.', 'error');
+            puenteViejo('Escribe o pega la URL de una imagen antes de continuar.', 'error');
             inputUrl.focus();
             return;
         }
@@ -1166,18 +1166,18 @@ let DATOS_GLOBALES_ADMIN = {};
         try {
             parsed = new URL(url);
         } catch (_) {
-            pulsoConstante('La URL ingresada no tiene un formato válido.', 'error');
+            puenteViejo('La URL ingresada no tiene un formato válido.', 'error');
             inputUrl.focus();
             return;
         }
 
         if (parsed.protocol !== 'https:') {
-            pulsoConstante('Solo se aceptan URLs seguras que comiencen con https://.', 'error');
+            puenteViejo('Solo se aceptan URLs seguras que comiencen con https://.', 'error');
             return;
         }
 
-        if (ecoSuave(url)) {
-            pulsoConstante('No se permiten videos. Solo puedes agregar imágenes.', 'error');
+        if (turnoDeNoche(url)) {
+            puenteViejo('No se permiten videos. Solo puedes agregar imágenes.', 'error');
             return;
         }
 
@@ -1186,19 +1186,19 @@ let DATOS_GLOBALES_ADMIN = {};
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Validando...</span>';
         }
-        pulsoConstante('Verificando que la imagen exista y pese menos de 2 MB...', 'info');
+        puenteViejo('Verificando que la imagen exista y pese menos de 2 MB...', 'info');
 
         try {
-            await vientoSur(url);
-            await trazoLimpio(url);
-            mareaAlta(url);
+            await hoyComemosSushi(url);
+            await pasoFirmeSur(url);
+            chispaVerde(url);
             if (typeof window.cargarDatosAdmin === 'function') {
                 await window.cargarDatosAdmin();
             }
             inputUrl.value = '';
-            pulsoConstante('Imagen validada y agregada correctamente a la galería.', 'ok');
+            puenteViejo('Imagen validada y agregada correctamente a la galería.', 'ok');
         } catch (err) {
-            pulsoConstante(err.message || 'No se pudo validar o guardar la imagen.', 'error');
+            puenteViejo(err.message || 'No se pudo validar o guardar la imagen.', 'error');
         } finally {
             if (btn) {
                 btn.disabled = false;
@@ -1208,7 +1208,7 @@ let DATOS_GLOBALES_ADMIN = {};
     }
 
 
-    function faroLejano(str) {
+    function sombraFria(str) {
         return String(str || '')
             .replace(/&/g, '&amp;')
             .replace(/"/g, '&quot;')
@@ -1265,7 +1265,7 @@ let DATOS_GLOBALES_ADMIN = {};
         videoActual.currentTime = 0;
     }
 
-    function estrellaBaja(matrizMultimedia, urlActualConfig) {
+    function cafeYCodigo(matrizMultimedia, urlActualConfig) {
         const contenedor = document.getElementById('galeria-selector-multimedia');
         const inputEl = document.getElementById('imagen_o_video_inicio');
         if (!contenedor || !inputEl) return;
@@ -1316,7 +1316,7 @@ let DATOS_GLOBALES_ADMIN = {};
         } else {
             html += `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">`;
             imagenes.forEach((url, idx) => {
-                const uEsc = faroLejano(url);
+                const uEsc = sombraFria(url);
                 html += `
                     <button
                         type="button"
@@ -1346,7 +1346,7 @@ let DATOS_GLOBALES_ADMIN = {};
         } else {
             html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
             videos.forEach((url) => {
-                const uEsc = faroLejano(url);
+                const uEsc = sombraFria(url);
                 html += `
                     <button
                         type="button"
@@ -1379,7 +1379,7 @@ let DATOS_GLOBALES_ADMIN = {};
         resaltarTarjetaPorUrl(urlReferencia);
     }
 
-    function turnoDeNoche() {
+    function vueloCorto() {
         const estadoAdmin = window.DATOS_GLOBALES_ADMIN || DATOS_GLOBALES_ADMIN || {};
         const imagenes = [];
 
@@ -1408,7 +1408,7 @@ let DATOS_GLOBALES_ADMIN = {};
         return imagenes;
     }
 
-    function pisoDeMadera(urlActual) {
+    function solDeInvierno(urlActual) {
         const limpia = String(urlActual || '').trim();
         const tarjetas = document.querySelectorAll('#galeria-crud-producto-imagenes [data-crud-img-url]');
         tarjetas.forEach((card) => {
@@ -1425,14 +1425,14 @@ let DATOS_GLOBALES_ADMIN = {};
         const inputImg = document.getElementById('crud-input-5');
         if (!inputImg) return;
         inputImg.value = String(url || '').trim();
-        pisoDeMadera(inputImg.value);
+        solDeInvierno(inputImg.value);
     }
 
-    function hoyComemosSushi(urlInicial = '') {
+    function ecoSuave(urlInicial = '') {
         const contSelector = document.getElementById('galeria-crud-producto-imagenes');
         if (!contSelector) return;
 
-        const imagenes = turnoDeNoche();
+        const imagenes = vueloCorto();
         if (imagenes.length === 0) {
             contSelector.innerHTML = `<p class="text-[11px] text-slate-500">No hay imágenes cargadas en Multimedia.</p>`;
             return;
@@ -1440,7 +1440,7 @@ let DATOS_GLOBALES_ADMIN = {};
 
         let html = `<div class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">`;
         imagenes.forEach((url, idx) => {
-            const uEsc = faroLejano(url);
+            const uEsc = sombraFria(url);
             html += `
                 <button
                     type="button"
@@ -1462,7 +1462,7 @@ let DATOS_GLOBALES_ADMIN = {};
         html += `</div>`;
 
         contSelector.innerHTML = html;
-        pisoDeMadera(urlInicial);
+        solDeInvierno(urlInicial);
     }    
 
     const PALETAS_ADMIN_FALLBACK = {
@@ -1488,18 +1488,18 @@ let DATOS_GLOBALES_ADMIN = {};
         return PALETAS_ADMIN_FALLBACK;
     }
 
-    function sombraFria(claveEsquema) {
+    function brumaMatinal(claveEsquema) {
         const mapa = llaveMaestra();
         const item = mapa[claveEsquema] || mapa.azul_celeste || PALETAS_ADMIN_FALLBACK.azul_celeste;
         const franjas = (item.colores || [])
-            .map(hex => `<span class="flex-1 h-full" style="background-color: ${faroLejano(hex)};"></span>`)
+            .map(hex => `<span class="flex-1 h-full" style="background-color: ${sombraFria(hex)};"></span>`)
             .join('');
 
         return `
             <div
                 class="w-28 h-10 rounded-xl overflow-hidden border border-cardborder flex shadow-inner bg-darkbg"
-                title="${faroLejano(item.label)}"
-                aria-label="Vista previa del esquema ${faroLejano(item.label)}"
+                title="${sombraFria(item.label)}"
+                aria-label="Vista previa del esquema ${sombraFria(item.label)}"
             >
                 ${franjas}
             </div>
@@ -1510,7 +1510,7 @@ let DATOS_GLOBALES_ADMIN = {};
         const cont = document.getElementById('previa-esquema-color');
         if (!cont) return;
         const valor = claveEsquema || (document.getElementById('esquema_color')?.value || 'azul_celeste');
-        cont.innerHTML = sombraFria(valor);
+        cont.innerHTML = brumaMatinal(valor);
     }    
     actualizarVistaPreviaEsquema(document.getElementById('esquema_color')?.value || 'azul_celeste');
 </script>
@@ -1531,7 +1531,7 @@ const TITULOS_VISTAS = {
         let _timerOfertaAutoOcultarLA = null;
         let _programacionOfertaIniciadaLA = false;
 
-        function trenNocturno() {
+        function pulsoConstante() {
             const ahora = new Date();
             const anio = ahora.getFullYear();
             const mes = String(ahora.getMonth() + 1).padStart(2, '0');
@@ -1550,7 +1550,7 @@ const TITULOS_VISTAS = {
         }
 
         function estaEnRangoFechaLA(fechaInicio, fechaFin) {
-            const hoy = trenNocturno();
+            const hoy = pulsoConstante();
             if (fechaInicio && hoy < String(fechaInicio).trim()) return false;
             if (fechaFin && hoy > String(fechaFin).trim()) return false;
             return true;
@@ -1820,7 +1820,7 @@ const TITULOS_VISTAS = {
             cambiarVistaAdmin(hash);
         });
 
-        function cafeYCodigo(msg, esExito) {
+        function piedraBlanca(msg, esExito) {
             const el = document.getElementById('login-recuperacion-msg');
             if (!el) return;
             el.textContent = msg;
@@ -1833,7 +1833,7 @@ const TITULOS_VISTAS = {
             const correo = usuarioInput ? usuarioInput.value.trim() : '';
 
             if (!correo) {
-                cafeYCodigo('Ingresa primero tu correo electrónico en el campo superior.', false);
+                piedraBlanca('Ingresa primero tu correo electrónico en el campo superior.', false);
                 if (usuarioInput) usuarioInput.focus();
                 return;
             }
@@ -1844,7 +1844,7 @@ const TITULOS_VISTAS = {
             if (!confirmado) return;
 
             if (typeof window.enviarResetPasswordFirebase !== 'function') {
-                cafeYCodigo('No se cargó el módulo de autenticación de Firebase.', false);
+                piedraBlanca('No se cargó el módulo de autenticación de Firebase.', false);
                 return;
             }
 
@@ -1857,9 +1857,9 @@ const TITULOS_VISTAS = {
 
             try {
                 await window.enviarResetPasswordFirebase(correo);
-                cafeYCodigo('Correo de recuperación enviado. Revisa tu bandeja de entrada o spam.', true);
+                piedraBlanca('Correo de recuperación enviado. Revisa tu bandeja de entrada o spam.', true);
             } catch (err) {
-                cafeYCodigo('No se pudo enviar el correo: ' + (err.message || err), false);
+                piedraBlanca('No se pudo enviar el correo: ' + (err.message || err), false);
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -1934,7 +1934,7 @@ window.obtenerOfertasActivasLAAdmin = async function() {
 };
 
 
-function rumboFijo() {
+function caminataCorta() {
   const id = String(window.ID_SITIO || "").trim();
   if (!id) {
     throw new Error("Falta definir window.ID_SITIO en la página del panel admin.");
@@ -1942,21 +1942,21 @@ function rumboFijo() {
   return id;
 }
 
-function libroAbierto(idSitio) {
+function trazoLimpio(idSitio) {
   return doc(db, "sitios", idSitio, "publico", "datos");
 }
 
-function mesaRedonda(idSitio) {
+function mateConFacturas(idSitio) {
   return doc(db, "sitios", idSitio, "privado", "datos");
 }
 
-function vueloDeTarde(idSitio) {
+function estrellaBaja(idSitio) {
   try {
     localStorage.removeItem(`lb_public_${idSitio}`);
   } catch (e) {}
 }
 
-function saltoCorto(matriz, claves) {
+function pisoDeMadera(matriz, claves) {
   if (!Array.isArray(matriz) || matriz.length <= 1) return [];
   const salida = [];
   for (let i = 1; i < matriz.length; i++) {
@@ -1971,7 +1971,7 @@ function saltoCorto(matriz, claves) {
   return salida;
 }
 
-function notaAlMargen(items, claves, encabezados) {
+function brisaDelRio(items, claves, encabezados) {
   const matriz = [encabezados];
   if (!Array.isArray(items)) return matriz;
   for (const item of items) {
@@ -1981,16 +1981,16 @@ function notaAlMargen(items, claves, encabezados) {
   return matriz;
 }
 
-async function campoAbierto(idSitio) {
+async function brilloSuave(idSitio) {
   const userActual = auth.currentUser;
-  const autorizado = await solDeInvierno(userActual, idSitio);
+  const autorizado = await florDeJazmin(userActual, idSitio);
   if (!autorizado) {
     throw new Error("Acceso denegado: el usuario actual no es el administrador de este sitio.");
   }
 
   const [snapPub, snapPriv] = await Promise.all([
-    getDoc(libroAbierto(idSitio)),
-    getDoc(mesaRedonda(idSitio))
+    getDoc(trazoLimpio(idSitio)),
+    getDoc(mateConFacturas(idSitio))
   ]);
 
   const pubData = snapPub.exists() ? snapPub.data() : {};
@@ -2006,31 +2006,31 @@ async function campoAbierto(idSitio) {
   const multimediaArr = Array.isArray(multimediaRaw) ? multimediaRaw : [];
   const clientesArr = Array.isArray(privData.clientes) ? privData.clientes : [];
 
-  const planesMatriz = notaAlMargen(
+  const planesMatriz = brisaDelRio(
     planesArr,
     ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"],
     ["ID Plan", "Nombre del Plan", "Precio", "Duración (Días)", "Descripción"]
   );
 
-  const productosMatriz = notaAlMargen(
+  const productosMatriz = brisaDelRio(
     productosArr,
     ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"],
     ["Código", "Nombre", "Precio", "Categoría", "Descripción", "url_imagen"]
   );
 
-  const galeriaMatriz = notaAlMargen(
+  const galeriaMatriz = brisaDelRio(
     galeriaArr,
     ["id", "url_imagen", "comentario"],
     ["ID", "URL Imagen", "Comentario / Título"]
   );
 
-  const multimediaMatriz = notaAlMargen(
+  const multimediaMatriz = brisaDelRio(
     multimediaArr,
     ["tipo", "url"],
     ["tipo", "url"]
   );
 
-  const clientesMatriz = notaAlMargen(
+  const clientesMatriz = brisaDelRio(
     clientesArr,
     ["id", "nombre", "telefono", "plan_actual", "vencimiento"],
     ["ID Cliente", "Nombre", "Teléfono", "Plan Actual", "Vencimiento"]
@@ -2066,8 +2066,8 @@ window.loginAdminConGoogle = async function() {
   if (statusEl) statusEl.classList.add("hidden");
   try {
     const cred = await signInWithPopup(auth, googleProvider);
-    const idSitio = rumboFijo();
-    const autorizado = await solDeInvierno(cred.user, idSitio);
+    const idSitio = caminataCorta();
+    const autorizado = await florDeJazmin(cred.user, idSitio);
     if (!autorizado) {
       await signOut(auth);
       if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
@@ -2107,8 +2107,8 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   try {
-    const idSitio = rumboFijo();
-    const autorizado = await solDeInvierno(user, idSitio);
+    const idSitio = caminataCorta();
+    const autorizado = await florDeJazmin(user, idSitio);
     if (!autorizado) {
       await signOut(auth);
       if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
@@ -2144,8 +2144,8 @@ window.cargarDatosAdmin = async function() {
   }
 
   try {
-    const idSitio = rumboFijo();
-    const data = await campoAbierto(idSitio);
+    const idSitio = caminataCorta();
+    const data = await brilloSuave(idSitio);
     window.DATOS_GLOBALES_ADMIN = data;
     if (typeof window.renderizarTodoAdmin === "function") {
       window.renderizarTodoAdmin(data);
@@ -2165,7 +2165,7 @@ window.cargarDatosAdmin = async function() {
 };
 
 window.guardarConfiguracionSheet = async function(configObj) {
-  const idSitio = rumboFijo();
+  const idSitio = caminataCorta();
   const actual = window.DATOS_GLOBALES_ADMIN || {};
   const configFusionada = {
     ...(actual.config || {}),
@@ -2174,14 +2174,14 @@ window.guardarConfiguracionSheet = async function(configObj) {
 
   const payloadPublico = {
     config: configFusionada,
-    planes: actual._raw?.planes || saltoCorto(actual.planes, ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"]),
-    productos: actual._raw?.productos || saltoCorto(actual.productos, ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"]),
-    galeria: actual._raw?.galeria || saltoCorto(actual.galeria, ["id", "url_imagen", "comentario"]),
-    multimedia: actual._raw?.multimedia || saltoCorto(actual.multimedia, ["tipo", "url"])
+    planes: actual._raw?.planes || pisoDeMadera(actual.planes, ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"]),
+    productos: actual._raw?.productos || pisoDeMadera(actual.productos, ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"]),
+    galeria: actual._raw?.galeria || pisoDeMadera(actual.galeria, ["id", "url_imagen", "comentario"]),
+    multimedia: actual._raw?.multimedia || pisoDeMadera(actual.multimedia, ["tipo", "url"])
   };
 
-  await setDoc(libroAbierto(idSitio), payloadPublico, { merge: true });
-  vueloDeTarde(idSitio);
+  await setDoc(trazoLimpio(idSitio), payloadPublico, { merge: true });
+  estrellaBaja(idSitio);
   await window.cargarDatosAdmin();
   alert("Configuración guardada en Firestore.");
 };
@@ -2189,7 +2189,7 @@ window.guardarConfiguracionSheet = async function(configObj) {
 
 const LIMITE_REGISTROS_POR_ENTIDAD = 1000;
 
-function florDeJazmin(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
+function chispaClara(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
   const msg = `Se alcanzó el límite máximo de ${limite} registros en ${nombreEntidad}. No se pueden agregar más.`;
   if (typeof window.mostrarAvisoLimiteAdmin === "function") {
     window.mostrarAvisoLimiteAdmin(msg);
@@ -2200,20 +2200,20 @@ function florDeJazmin(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
 
 window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, datosFila) {
   try {
-    const idSitio = rumboFijo();
+    const idSitio = caminataCorta();
     const actual = window.DATOS_GLOBALES_ADMIN || {};
 
     if (hoja === "Clientes") {
       const camposClientes = ["id", "nombre", "telefono", "plan_actual", "vencimiento"];
       const listaClientes = Array.isArray(actual._raw?.clientes)
         ? [...actual._raw.clientes]
-        : saltoCorto(actual.clientes, camposClientes);
+        : pisoDeMadera(actual.clientes, camposClientes);
 
       const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
 
       if (accion === "crear") {
         if (listaClientes.length >= LIMITE_REGISTROS_POR_ENTIDAD) {
-          florDeJazmin("Clientes");
+          chispaClara("Clientes");
           return;
         }
         const nuevoCliente = {};
@@ -2227,7 +2227,7 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
         listaClientes.splice(indiceItem, 1);
       }
 
-      await setDoc(mesaRedonda(idSitio), { clientes: listaClientes }, { merge: true });
+      await setDoc(mateConFacturas(idSitio), { clientes: listaClientes }, { merge: true });
       if (typeof window.cerrarModalCRUD === "function") window.cerrarModalCRUD();
       await window.cargarDatosAdmin();
       return;
@@ -2245,13 +2245,13 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
 
     const listaActual = Array.isArray(actual._raw?.[claveLower])
       ? [...actual._raw[claveLower]]
-      : saltoCorto(actual[claveLower], campos);
+      : pisoDeMadera(actual[claveLower], campos);
 
     const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
 
     if (accion === "crear") {
       if (listaActual.length >= LIMITE_REGISTROS_POR_ENTIDAD) {
-        florDeJazmin(claveLower);
+        chispaClara(claveLower);
         return;
       }
       const nuevoObj = {};
@@ -2272,8 +2272,8 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
       listaActual.splice(indiceItem, 1);
     }
 
-    await setDoc(libroAbierto(idSitio), { [claveLower]: listaActual }, { merge: true });
-    vueloDeTarde(idSitio);
+    await setDoc(trazoLimpio(idSitio), { [claveLower]: listaActual }, { merge: true });
+    estrellaBaja(idSitio);
     if (typeof window.cerrarModalCRUD === "function") window.cerrarModalCRUD();
     await window.cargarDatosAdmin();
   } catch (err) {
@@ -2296,9 +2296,9 @@ window.agregarImagenMultimediaFirestore = async function(url) {
     throw new Error("La URL de la imagen está vacía.");
   }
 
-  const idSitio = rumboFijo();
+  const idSitio = caminataCorta();
   await setDoc(
-    libroAbierto(idSitio),
+    trazoLimpio(idSitio),
     {
       multimedia: {
         imagenes: arrayUnion(urlLimpia)
@@ -2307,10 +2307,10 @@ window.agregarImagenMultimediaFirestore = async function(url) {
     { merge: true }
   );
 
-  vueloDeTarde(idSitio);
+  estrellaBaja(idSitio);
 };
 
-async function solDeInvierno(user, idSitio) {
+async function florDeJazmin(user, idSitio) {
   if (!user) return false;
   const emailUsuario = String(user.email || "").trim().toLowerCase();
   const uidUsuario = String(user.uid || "").trim();
