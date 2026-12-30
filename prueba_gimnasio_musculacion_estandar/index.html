@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi App</title>
+    <title id="page-title">Mi App</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #0f172a; color: #f8fafc; display: flex; flex-direction: column; min-height: 100vh; }
@@ -273,11 +273,18 @@ const LIMITE_POR_BLOQUE = 12;
         cambiarVista(hash);
     });
 
-    function pasoSilencioso(config) {
+
+    function rutaSimple(config) {
         if (!config) return;
 
         const appTitulo = document.getElementById('app-titulo');
         if (config.app_nombre && appTitulo) appTitulo.innerText = config.app_nombre;
+
+        const pageTitle = document.getElementById('page-title');
+        if (config.app_nombre) {
+            if (pageTitle) pageTitle.textContent = config.app_nombre;
+            document.title = config.app_nombre;
+        }
 
         const footerTexto = document.getElementById('footer-texto');
         if (config.footer_texto && footerTexto) footerTexto.innerHTML = config.footer_texto;
@@ -300,8 +307,8 @@ const LIMITE_POR_BLOQUE = 12;
         const mediaInicioUrl = (config.imagen_o_video_inicio && String(config.imagen_o_video_inicio).trim())
             ? String(config.imagen_o_video_inicio).trim()
             : (primeraImagenMultimedia || 'https://res.cloudinary.com/kq3gabd9/video/upload/v1795386181/gym_vid_5.mp4');
-        if (typeof turnoDeNoche === 'function') {
-            turnoDeNoche(mediaInicioUrl);
+        if (typeof vueloCorto === 'function') {
+            vueloCorto(mediaInicioUrl);
         }
 
         const secUbicacion = document.getElementById('seccion-ubicacion-publica');
@@ -419,41 +426,64 @@ const LIMITE_POR_BLOQUE = 12;
                 botonBg: '#2563eb',
                 botonHover: '#3b82f6',
                 botonSombra: 'rgba(37, 99, 235, 0.3)',
-                precioColor: '#4ade80'
+                precioColor: '#4ade80',
+                fondoBody: '#0b1320',
+                fondoChrome: '#132238'
             },
             naranja_pro: {
                 primarioTexto: '#fb923c',
                 botonBg: '#ea580c',
                 botonHover: '#f97316',
                 botonSombra: 'rgba(234, 88, 12, 0.3)',
-                precioColor: '#fbbf24'
+                precioColor: '#fbbf24',
+                fondoBody: '#18100c',
+                fondoChrome: '#291a12'
             },
             esmeralda_oscuro: {
                 primarioTexto: '#34d399',
                 botonBg: '#059669',
                 botonHover: '#10b981',
                 botonSombra: 'rgba(5, 150, 105, 0.3)',
-                precioColor: '#22d3ee'
+                precioColor: '#22d3ee',
+                fondoBody: '#091714',
+                fondoChrome: '#112923'
             },
             violeta_fucsia: {
                 primarioTexto: '#a78bfa',
                 botonBg: '#7c3aed',
                 botonHover: '#8b5cf6',
                 botonSombra: 'rgba(124, 58, 237, 0.3)',
-                precioColor: '#f472b6'
+                precioColor: '#f472b6',
+                fondoBody: '#140d1d',
+                fondoChrome: '#241733'
             },
             rojo_dorado: {
                 primarioTexto: '#f87171',
                 botonBg: '#dc2626',
                 botonHover: '#ef4444',
                 botonSombra: 'rgba(220, 38, 38, 0.3)',
-                precioColor: '#facc15'
+                precioColor: '#facc15',
+                fondoBody: '#1a0c0e',
+                fondoChrome: '#2d1418'
             }
         };
 
         window.aplicarEsquemaPublico = function(nombreEsquema) {
             const catalogo = window.ESQUEMAS_COLOR_PUBLICO || ESQUEMAS_RESPALDO;
             const esquema = catalogo[nombreEsquema] || catalogo.azul_celeste || ESQUEMAS_RESPALDO.azul_celeste;
+
+            const fondoBody = esquema.fondoBody || '#0f172a';
+            const fondoChrome = esquema.fondoChrome || '#1e293b';
+
+            if (document.body) {
+                document.body.style.setProperty('background-color', fondoBody, 'important');
+            }
+            ['header', 'footer', '#mobile-menu'].forEach(sel => {
+                const el = sel.startsWith('#') ? document.querySelector(sel) : document.getElementsByTagName(sel)[0];
+                if (el) {
+                    el.style.setProperty('background-color', fondoChrome, 'important');
+                }
+            });
 
             const tituloAppEl = document.getElementById('app-titulo');
             if (tituloAppEl) tituloAppEl.style.color = esquema.primarioTexto;
@@ -487,7 +517,8 @@ const LIMITE_POR_BLOQUE = 12;
         window.aplicarEsquemaPublico(config.esquema_color || 'azul_celeste');
     }
 
-    function solDeInvierno(texto) {
+
+    function llaveMaestra(texto) {
         return String(texto || '')
             .toLowerCase()
             .normalize('NFD')
@@ -533,7 +564,7 @@ const LIMITE_POR_BLOQUE = 12;
         controles.appendChild(botonMas);
         container.insertAdjacentElement('afterend', controles);
 
-        function hoyComemosSushi() {
+        function calmaTotal() {
             const restantes = items.length - indiceActual;
             if (restantes <= 0) {
                 controles.remove();
@@ -545,7 +576,7 @@ const LIMITE_POR_BLOQUE = 12;
             botonMas.textContent = `${textoBoton} (+${proximoLote})`;
         }
 
-        function nubeDeVerano() {
+        function campoAbierto() {
             const fin = Math.min(indiceActual + limite, items.length);
             const fragmento = document.createDocumentFragment();
 
@@ -561,14 +592,14 @@ const LIMITE_POR_BLOQUE = 12;
                 window.aplicarEsquemaPublico(esquemaColor || 'azul_celeste');
             }
 
-            hoyComemosSushi();
+            calmaTotal();
         }
 
-        botonMas.addEventListener('click', nubeDeVerano);
-        nubeDeVerano();
+        botonMas.addEventListener('click', campoAbierto);
+        campoAbierto();
     };
 
-    function calmaTotal(data) {
+    function ritmoTranquilo(data) {
         const container = document.getElementById('contenedor-productos');
         if (!container) return;
 
@@ -589,7 +620,7 @@ const LIMITE_POR_BLOQUE = 12;
         for (let i = 1; i < data.productos.length; i++) {
             const fila = data.productos[i];
             if (Array.isArray(fila) && fila[1]) {
-                const textoIndexado = solDeInvierno([
+                const textoIndexado = llaveMaestra([
                     fila[0], 
                     fila[1], 
                     fila[3], 
@@ -607,7 +638,7 @@ const LIMITE_POR_BLOQUE = 12;
 
         if (inputBuscador) inputBuscador.disabled = false;
 
-        function faroLejano(item) {
+        function mateConFacturas(item) {
             const [, nombreProd, precio, categoria, desc, urlImagen] = item.fila;
             const enlaceAccion = window.construirEnlaceDerivacion(
                 data.config,
@@ -638,9 +669,9 @@ const LIMITE_POR_BLOQUE = 12;
             return card;
         }
 
-        function mesaRedonda() {
+        function trazoLimpio() {
             const consultaCruda = inputBuscador ? inputBuscador.value : '';
-            const consulta = solDeInvierno(consultaCruda);
+            const consulta = llaveMaestra(consultaCruda);
             const terminos = consulta ? consulta.split(/\s+/).filter(Boolean) : [];
 
             if (btnLimpiar) {
@@ -682,26 +713,26 @@ const LIMITE_POR_BLOQUE = 12;
                 textoBoton: 'Cargar más productos',
                 esquemaColor: data.config && data.config.esquema_color,
                 idPrefijo: 'productos',
-                renderItem: faroLejano
+                renderItem: mateConFacturas
             });
         }
 
         if (inputBuscador) {
-            inputBuscador.oninput = mesaRedonda;
+            inputBuscador.oninput = trazoLimpio;
         }
 
         if (btnLimpiar && inputBuscador) {
             btnLimpiar.onclick = () => {
                 inputBuscador.value = '';
-                mesaRedonda();
+                trazoLimpio();
                 inputBuscador.focus();
             };
         }
 
-        mesaRedonda();
+        trazoLimpio();
     }
 
-    function ecoLejano(data) {
+    function turnoDeNoche(data) {
         const container = document.getElementById('contenedor-galeria');
         if (!container) return;
 
@@ -765,15 +796,15 @@ const LIMITE_POR_BLOQUE = 12;
         });
     }
 
-    function llaveMaestra(fnObtenerDatos) {
+    function vueloDeTarde(fnObtenerDatos) {
         const procesarTodo = function(data) {
             window.__ULTIMOS_DATOS_PUBLICOS__ = data;
-            ecoLejano(data);
-            pasoSilencioso(data.config);
+            turnoDeNoche(data);
+            rutaSimple(data.config);
             if (typeof window.renderizarNicho === 'function') {
                 window.renderizarNicho(data);
             }
-            calmaTotal(data);
+            ritmoTranquilo(data);
 
             const hashInicial = window.location.hash.replace('#', '');
             if (hashInicial) {
@@ -794,28 +825,28 @@ const LIMITE_POR_BLOQUE = 12;
             });
     }
 
-    function pasoFirmeSur() {
+    function trenNocturno() {
         if (window.__CARGA_PUBLICA_INICIADA__) return;
         window.__CARGA_PUBLICA_INICIADA__ = true;
 
         if (typeof window.obtenerDatosPublicosSitio === "function") {
-            llaveMaestra(window.obtenerDatosPublicosSitio);
+            vueloDeTarde(window.obtenerDatosPublicosSitio);
         } else {
             window.addEventListener("lb:public-firestore-ready", function(ev) {
                 const fn = (ev && ev.detail && ev.detail.obtenerDatosPublicosSitio) || window.obtenerDatosPublicosSitio;
                 if (typeof fn === "function") {
-                    llaveMaestra(fn);
+                    vueloDeTarde(fn);
                 }
             }, { once: true });
         }
     }
 
-    document.addEventListener("DOMContentLoaded", pasoFirmeSur);
+    document.addEventListener("DOMContentLoaded", trenNocturno);
     if (document.readyState !== "loading") {
-        pasoFirmeSur();
+        trenNocturno();
     }
 
-    function turnoDeNoche(url) {
+    function vueloCorto(url) {
         const mediaWrap = document.getElementById('hero-inicio-media');
         if (!mediaWrap) return;
 
@@ -884,7 +915,9 @@ const ESQUEMAS_COLOR_PUBLICO = {
     botonBg: "#2563eb",
     botonHover: "#3b82f6",
     botonSombra: "rgba(37, 99, 235, 0.3)",
-    precioColor: "#4ade80"
+    precioColor: "#4ade80",
+    fondoBody: "#0b1320",
+    fondoChrome: "#132238"
   },
   naranja_pro: {
     label: "Naranja y Ámbar",
@@ -892,7 +925,9 @@ const ESQUEMAS_COLOR_PUBLICO = {
     botonBg: "#ea580c",
     botonHover: "#f97316",
     botonSombra: "rgba(234, 88, 12, 0.3)",
-    precioColor: "#fbbf24"
+    precioColor: "#fbbf24",
+    fondoBody: "#18100c",
+    fondoChrome: "#291a12"
   },
   esmeralda_oscuro: {
     label: "Esmeralda y Cian",
@@ -900,7 +935,9 @@ const ESQUEMAS_COLOR_PUBLICO = {
     botonBg: "#059669",
     botonHover: "#10b981",
     botonSombra: "rgba(5, 150, 105, 0.3)",
-    precioColor: "#22d3ee"
+    precioColor: "#22d3ee",
+    fondoBody: "#091714",
+    fondoChrome: "#112923"
   },
   violeta_fucsia: {
     label: "Violeta y Fucsia",
@@ -908,7 +945,9 @@ const ESQUEMAS_COLOR_PUBLICO = {
     botonBg: "#7c3aed",
     botonHover: "#8b5cf6",
     botonSombra: "rgba(124, 58, 237, 0.3)",
-    precioColor: "#f472b6"
+    precioColor: "#f472b6",
+    fondoBody: "#140d1d",
+    fondoChrome: "#241733"
   },
   rojo_dorado: {
     label: "Rojo y Dorado",
@@ -916,15 +955,17 @@ const ESQUEMAS_COLOR_PUBLICO = {
     botonBg: "#dc2626",
     botonHover: "#ef4444",
     botonSombra: "rgba(220, 38, 38, 0.3)",
-    precioColor: "#facc15"
+    precioColor: "#facc15",
+    fondoBody: "#1a0c0e",
+    fondoChrome: "#2d1418"
   }
 };
-function estrellaBaja() {
+function rumboFijo() {
   return ESQUEMAS_COLOR_PUBLICO;
 }
 
 
-function brumaMatinal(items, columnas) {
+function horaDelTe(items, columnas) {
   if (Array.isArray(items) && items.length > 0 && Array.isArray(items[0])) {
     return items;
   }
@@ -939,7 +980,7 @@ function brumaMatinal(items, columnas) {
 }
 
 
-function libroAbierto(rawData) {
+function senderoVerde(rawData) {
   const d = rawData || {};
   const multimediaObj = d.multimedia && typeof d.multimedia === "object" && !Array.isArray(d.multimedia)
     ? {
@@ -950,14 +991,14 @@ function libroAbierto(rawData) {
 
   return {
     config: d.config && typeof d.config === "object" ? d.config : {},
-    planes: brumaMatinal(d.planes, [
+    planes: horaDelTe(d.planes, [
       "id_plan",
       "nombre",
       "precio",
       "duracion_dias",
       "descripcion"
     ]),
-    productos: brumaMatinal(d.productos, [
+    productos: horaDelTe(d.productos, [
       "codigo",
       "nombre",
       "precio",
@@ -965,7 +1006,7 @@ function libroAbierto(rawData) {
       "descripcion",
       "url_imagen"
     ]),
-    galeria: brumaMatinal(d.galeria, [
+    galeria: horaDelTe(d.galeria, [
       "id",
       "url_imagen",
       "comentario"
@@ -985,7 +1026,7 @@ async function obtenerDatosPublicosSitio(idSitio, { forzarRed = true } = {}) {
     try {
       const cached = localStorage.getItem(claveCache);
       if (cached) {
-        return libroAbierto(JSON.parse(cached));
+        return senderoVerde(JSON.parse(cached));
       }
     } catch (e) {
       
@@ -999,7 +1040,7 @@ async function obtenerDatosPublicosSitio(idSitio, { forzarRed = true } = {}) {
     throw new Error(`No existe el documento sitios/${sitioLimpio}/publico/datos en Firestore.`);
   }
 
-  const normalizado = libroAbierto(snap.data());
+  const normalizado = senderoVerde(snap.data());
 
   try {
     localStorage.setItem(claveCache, JSON.stringify(normalizado));
