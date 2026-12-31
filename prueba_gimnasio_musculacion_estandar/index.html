@@ -274,7 +274,7 @@ const LIMITE_POR_BLOQUE = 12;
     });
 
 
-    function pisoDeMadera(config) {
+    function ritmoTranquilo(config) {
         if (!config) return;
 
         const appTitulo = document.getElementById('app-titulo');
@@ -307,8 +307,8 @@ const LIMITE_POR_BLOQUE = 12;
         const mediaInicioUrl = (config.imagen_o_video_inicio && String(config.imagen_o_video_inicio).trim())
             ? String(config.imagen_o_video_inicio).trim()
             : (primeraImagenMultimedia || 'https://res.cloudinary.com/kq3gabd9/video/upload/v1795386181/gym_vid_5.mp4');
-        if (typeof pulsoConstante === 'function') {
-            pulsoConstante(mediaInicioUrl);
+        if (typeof piedraBlanca === 'function') {
+            piedraBlanca(mediaInicioUrl);
         }
 
         const secUbicacion = document.getElementById('seccion-ubicacion-publica');
@@ -564,7 +564,7 @@ const LIMITE_POR_BLOQUE = 12;
         controles.appendChild(botonMas);
         container.insertAdjacentElement('afterend', controles);
 
-        function ecoLejano() {
+        function solDeInvierno() {
             const restantes = items.length - indiceActual;
             if (restantes <= 0) {
                 controles.remove();
@@ -592,14 +592,14 @@ const LIMITE_POR_BLOQUE = 12;
                 window.aplicarEsquemaPublico(esquemaColor || 'azul_celeste');
             }
 
-            ecoLejano();
+            solDeInvierno();
         }
 
         botonMas.addEventListener('click', llaveMaestra);
         llaveMaestra();
     };
 
-    function estrellaBaja(data) {
+    function chispaVerde(data) {
         const container = document.getElementById('contenedor-productos');
         if (!container) return;
 
@@ -638,7 +638,7 @@ const LIMITE_POR_BLOQUE = 12;
 
         if (inputBuscador) inputBuscador.disabled = false;
 
-        function puertaAbierta(item) {
+        function pisoDeMadera(item) {
             const [, nombreProd, precio, categoria, desc, urlImagen] = item.fila;
             const enlaceAccion = window.construirEnlaceDerivacion(
                 data.config,
@@ -669,7 +669,7 @@ const LIMITE_POR_BLOQUE = 12;
             return card;
         }
 
-        function caminataCorta() {
+        function cieloLimpio() {
             const consultaCruda = inputBuscador ? inputBuscador.value : '';
             const consulta = rumboFijo(consultaCruda);
             const terminos = consulta ? consulta.split(/\s+/).filter(Boolean) : [];
@@ -713,26 +713,26 @@ const LIMITE_POR_BLOQUE = 12;
                 textoBoton: 'Cargar más productos',
                 esquemaColor: data.config && data.config.esquema_color,
                 idPrefijo: 'productos',
-                renderItem: puertaAbierta
+                renderItem: pisoDeMadera
             });
         }
 
         if (inputBuscador) {
-            inputBuscador.oninput = caminataCorta;
+            inputBuscador.oninput = cieloLimpio;
         }
 
         if (btnLimpiar && inputBuscador) {
             btnLimpiar.onclick = () => {
                 inputBuscador.value = '';
-                caminataCorta();
+                cieloLimpio();
                 inputBuscador.focus();
             };
         }
 
-        caminataCorta();
+        cieloLimpio();
     }
 
-    function piedraBlanca(data) {
+    function calmaTotal(data) {
         const container = document.getElementById('contenedor-galeria');
         if (!container) return;
 
@@ -796,15 +796,15 @@ const LIMITE_POR_BLOQUE = 12;
         });
     }
 
-    function brumaMatinal(fnObtenerDatos) {
+    function mateConFacturas(fnObtenerDatos) {
         const procesarTodo = function(data) {
             window.__ULTIMOS_DATOS_PUBLICOS__ = data;
-            piedraBlanca(data);
-            pisoDeMadera(data.config);
+            calmaTotal(data);
+            ritmoTranquilo(data.config);
             if (typeof window.renderizarNicho === 'function') {
                 window.renderizarNicho(data);
             }
-            estrellaBaja(data);
+            chispaVerde(data);
 
             const hashInicial = window.location.hash.replace('#', '');
             if (hashInicial) {
@@ -825,28 +825,28 @@ const LIMITE_POR_BLOQUE = 12;
             });
     }
 
-    function pasoSilencioso() {
+    function piedraLisa() {
         if (window.__CARGA_PUBLICA_INICIADA__) return;
         window.__CARGA_PUBLICA_INICIADA__ = true;
 
         if (typeof window.obtenerDatosPublicosSitio === "function") {
-            brumaMatinal(window.obtenerDatosPublicosSitio);
+            mateConFacturas(window.obtenerDatosPublicosSitio);
         } else {
             window.addEventListener("lb:public-firestore-ready", function(ev) {
                 const fn = (ev && ev.detail && ev.detail.obtenerDatosPublicosSitio) || window.obtenerDatosPublicosSitio;
                 if (typeof fn === "function") {
-                    brumaMatinal(fn);
+                    mateConFacturas(fn);
                 }
             }, { once: true });
         }
     }
 
-    document.addEventListener("DOMContentLoaded", pasoSilencioso);
+    document.addEventListener("DOMContentLoaded", piedraLisa);
     if (document.readyState !== "loading") {
-        pasoSilencioso();
+        piedraLisa();
     }
 
-    function pulsoConstante(url) {
+    function piedraBlanca(url) {
         const mediaWrap = document.getElementById('hero-inicio-media');
         if (!mediaWrap) return;
 
@@ -960,12 +960,12 @@ const ESQUEMAS_COLOR_PUBLICO = {
     fondoChrome: "#2d1418"
   }
 };
-function horaDelTe() {
+function florDeJazmin() {
   return ESQUEMAS_COLOR_PUBLICO;
 }
 
 
-function chispaLenta(items, columnas) {
+function vueloCorto(items, columnas) {
   if (Array.isArray(items) && items.length > 0 && Array.isArray(items[0])) {
     return items;
   }
@@ -980,7 +980,7 @@ function chispaLenta(items, columnas) {
 }
 
 
-function trenNocturno(rawData) {
+function hoyComemosSushi(rawData) {
   const d = rawData || {};
   const multimediaObj = d.multimedia && typeof d.multimedia === "object" && !Array.isArray(d.multimedia)
     ? {
@@ -991,14 +991,14 @@ function trenNocturno(rawData) {
 
   return {
     config: d.config && typeof d.config === "object" ? d.config : {},
-    planes: chispaLenta(d.planes, [
+    planes: vueloCorto(d.planes, [
       "id_plan",
       "nombre",
       "precio",
       "duracion_dias",
       "descripcion"
     ]),
-    productos: chispaLenta(d.productos, [
+    productos: vueloCorto(d.productos, [
       "codigo",
       "nombre",
       "precio",
@@ -1006,7 +1006,7 @@ function trenNocturno(rawData) {
       "descripcion",
       "url_imagen"
     ]),
-    galeria: chispaLenta(d.galeria, [
+    galeria: vueloCorto(d.galeria, [
       "id",
       "url_imagen",
       "comentario"
@@ -1026,7 +1026,7 @@ async function obtenerDatosPublicosSitio(idSitio, { forzarRed = true } = {}) {
     try {
       const cached = localStorage.getItem(claveCache);
       if (cached) {
-        return trenNocturno(JSON.parse(cached));
+        return hoyComemosSushi(JSON.parse(cached));
       }
     } catch (e) {
       
@@ -1040,7 +1040,7 @@ async function obtenerDatosPublicosSitio(idSitio, { forzarRed = true } = {}) {
     throw new Error(`No existe el documento sitios/${sitioLimpio}/publico/datos en Firestore.`);
   }
 
-  const normalizado = trenNocturno(snap.data());
+  const normalizado = hoyComemosSushi(snap.data());
 
   try {
     localStorage.setItem(claveCache, JSON.stringify(normalizado));
