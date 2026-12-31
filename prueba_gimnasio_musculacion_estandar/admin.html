@@ -613,7 +613,7 @@ let DATOS_GLOBALES_ADMIN = {};
         }
     }
 
-    function cafeYCodigo(hoja) {
+    function trazoLimpio(hoja) {
         const key = hoja.toLowerCase();
         const matriz = DATOS_GLOBALES_ADMIN[key] || [];
         const conf = PREFIJOS_HOJAS[hoja] || { prefijo: 'ID-', digitos: 3 };
@@ -657,9 +657,9 @@ let DATOS_GLOBALES_ADMIN = {};
         document.getElementById('metric-productos').innerText = data.productos ? Math.max(0, data.productos.length - 1) : 0;
         document.getElementById('metric-planes').innerText = (data.planes ? Math.max(0, data.planes.length - 1) : 0) + " Planes";
 
-        pisoDeMadera('Planes', data.planes, 'tabla-planes');
-        pisoDeMadera('Productos', data.productos, 'tabla-productos');
-        pisoDeMadera('Clientes', data.clientes, 'tabla-clientes');
+        cafeYCodigo('Planes', data.planes, 'tabla-planes');
+        cafeYCodigo('Productos', data.productos, 'tabla-productos');
+        cafeYCodigo('Clientes', data.clientes, 'tabla-clientes');
 
         if (config.direccion_texto !== undefined && document.getElementById('direccion_texto')) {
             document.getElementById('direccion_texto').value = config.direccion_texto || '';
@@ -673,11 +673,11 @@ let DATOS_GLOBALES_ADMIN = {};
         if (config.mapa_embed_url !== undefined && document.getElementById('mapa_embed_url')) {
             document.getElementById('mapa_embed_url').value = config.mapa_embed_url || '';
         }
-        caminataCorta(data.multimedia, config.imagen_o_video_inicio);
+        sombraFria(data.multimedia, config.imagen_o_video_inicio);
     }
 
 
-    function pisoDeMadera(nombreHoja, matriz, tbodyId) {
+    function cafeYCodigo(nombreHoja, matriz, tbodyId) {
         const tbody = document.getElementById(tbodyId);
         if (!tbody) return;
         tbody.innerHTML = '';
@@ -699,7 +699,7 @@ let DATOS_GLOBALES_ADMIN = {};
             const celdaImagenHtml = esProductos
                 ? `<td class="py-3 px-3">
                     ${urlImgProd
-                        ? `<img src="${rumboFijo(urlImgProd)}" alt="${rumboFijo(fila[1] || 'Producto')}" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-cardborder bg-slate-900">`
+                        ? `<img src="${estrellaBaja(urlImgProd)}" alt="${estrellaBaja(fila[1] || 'Producto')}" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-cardborder bg-slate-900">`
                         : `<span class="text-xs text-slate-500">-</span>`}
                    </td>`
                 : '';
@@ -726,7 +726,7 @@ let DATOS_GLOBALES_ADMIN = {};
         }
     }
 
-    function florDeJazmin(valor) {
+    function ecoSuave(valor) {
         if (!valor) return '';
         const str = String(valor).trim();
         if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
@@ -766,7 +766,7 @@ let DATOS_GLOBALES_ADMIN = {};
         }
 
         if (!codigoAsignado) {
-            codigoAsignado = cafeYCodigo(hoja);
+            codigoAsignado = trazoLimpio(hoja);
         }
 
         ESTADO_MODAL = { hoja, accion, filaIndex, codigoActual: codigoAsignado };
@@ -788,11 +788,11 @@ let DATOS_GLOBALES_ADMIN = {};
                     if (!nombrePlan) continue;
                     const selected = (nombrePlan === val) ? 'selected' : '';
                     if (selected) planEncontrado = true;
-                    optionsHtml += `<option value="${rumboFijo(nombrePlan)}" ${selected}>${rumboFijo(nombrePlan)}</option>`;
+                    optionsHtml += `<option value="${estrellaBaja(nombrePlan)}" ${selected}>${estrellaBaja(nombrePlan)}</option>`;
                 }
 
                 if (val && !planEncontrado) {
-                    optionsHtml += `<option value="${rumboFijo(val)}" selected>${rumboFijo(val)} (Plan eliminado - elija uno vigente)</option>`;
+                    optionsHtml += `<option value="${estrellaBaja(val)}" selected>${estrellaBaja(val)} (Plan eliminado - elija uno vigente)</option>`;
                 }
 
                 htmlInputs += `
@@ -804,15 +804,15 @@ let DATOS_GLOBALES_ADMIN = {};
                     </div>
                 `;
             } else if (campo.tipo === 'fecha') {
-                const fechaISO = florDeJazmin(val);
+                const fechaISO = ecoSuave(val);
                 htmlInputs += `
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">${campo.label}</label>
                         <div class="flex items-center gap-2">
-                            <input type="text" id="crud-input-${idx}" value="${rumboFijo(fechaISO)}" readonly placeholder="AAAA-MM-DD" class="flex-1 bg-darkbg/70 border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-200 cursor-not-allowed focus:outline-none">
+                            <input type="text" id="crud-input-${idx}" value="${estrellaBaja(fechaISO)}" readonly placeholder="AAAA-MM-DD" class="flex-1 bg-darkbg/70 border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-200 cursor-not-allowed focus:outline-none">
                             <div class="relative inline-flex items-center justify-center bg-slate-800 hover:bg-slate-700 border border-cardborder text-sky-400 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer overflow-hidden" title="Seleccionar fecha">
                                 <i class="fa-regular fa-calendar-days pointer-events-none"></i>
-                                <input type="date" id="crud-picker-${idx}" value="${rumboFijo(fechaISO)}" onchange="sincronizarFechaDesdePicker(${idx})" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <input type="date" id="crud-picker-${idx}" value="${estrellaBaja(fechaISO)}" onchange="sincronizarFechaDesdePicker(${idx})" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                             </div>
                         </div>
                     </div>
@@ -822,7 +822,7 @@ let DATOS_GLOBALES_ADMIN = {};
                     ? 'inputmode="numeric"'
                     : (campo.tipo === 'numero' ? 'inputmode="decimal"' : (campo.tipo === 'telefono' ? 'inputmode="tel"' : ''));
                 const oninputExtra = (hoja === 'Productos' && idx === 5)
-                    ? `; notaAlMargen(this.value)`
+                    ? `; hoyComemosSushi(this.value)`
                     : '';
                 const selectorHtml = (hoja === 'Productos' && idx === 5)
                     ? `
@@ -836,7 +836,7 @@ let DATOS_GLOBALES_ADMIN = {};
                 htmlInputs += `
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">${campo.label}</label>
-                        <input type="text" ${inputModeAttr} id="crud-input-${idx}" value="${rumboFijo(val)}" oninput="sanitizarEntrada(this, '${campo.tipo}')${oninputExtra}" class="w-full bg-darkbg border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
+                        <input type="text" ${inputModeAttr} id="crud-input-${idx}" value="${estrellaBaja(val)}" oninput="sanitizarEntrada(this, '${campo.tipo}')${oninputExtra}" class="w-full bg-darkbg border border-cardborder rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brandblue">
                         ${selectorHtml}
                     </div>
                 `;
@@ -847,7 +847,7 @@ let DATOS_GLOBALES_ADMIN = {};
 
         if (hoja === 'Productos') {
             const inputImgProd = document.getElementById('crud-input-5');
-            ritmoTranquilo(inputImgProd ? inputImgProd.value : '');
+            faroLejano(inputImgProd ? inputImgProd.value : '');
         }
 
         const modal = document.getElementById('modal-crud');
@@ -856,7 +856,7 @@ let DATOS_GLOBALES_ADMIN = {};
     }
     
 
-    function brilloSuave(hoja) {
+    function piedraLisa(hoja) {
         const campos = ESQUEMAS_HOJAS[hoja];
         const valores = [];
 
@@ -914,7 +914,7 @@ let DATOS_GLOBALES_ADMIN = {};
 
     async function confirmarGuardadoCRUD() {
         const { hoja, accion, filaIndex, codigoActual } = ESTADO_MODAL;
-        const valoresValidados = brilloSuave(hoja);
+        const valoresValidados = piedraLisa(hoja);
         if (!valoresValidados) return;
 
         if (typeof window.gestionarRegistroSheet !== 'function') {
@@ -1031,7 +1031,7 @@ let DATOS_GLOBALES_ADMIN = {};
     }
 
 
-    function gotaDeAgua(msg, tipo = 'info') {
+    function vientoSur(msg, tipo = 'info') {
         const el = document.getElementById('estado-agregar-imagen-url');
         if (!el) return;
         const clasesPorTipo = {
@@ -1044,11 +1044,11 @@ let DATOS_GLOBALES_ADMIN = {};
         el.classList.remove('hidden');
     }
 
-    function puertaAbierta(url) {
+    function vueloDeTarde(url) {
         return /\.(mp4|webm|ogg|mov|avi|mkv|m3u8)(\?|#|$)/i.test(url);
     }
 
-    function piedraLisa(url, timeoutMs = 8000) {
+    function puertaAbierta(url, timeoutMs = 8000) {
         return new Promise((resolve, reject) => {
             const img = new Image();
             let terminado = false;
@@ -1081,9 +1081,9 @@ let DATOS_GLOBALES_ADMIN = {};
         });
     }
 
-    async function faroLejano(url) {
+    async function trenNocturno(url) {
         
-        await piedraLisa(url);
+        await puertaAbierta(url);
 
         
         let pesoConocido = false;
@@ -1142,7 +1142,7 @@ let DATOS_GLOBALES_ADMIN = {};
         }
     }
 
-    async function ecoSuave(url) {
+    async function vueloCorto(url) {
         if (typeof window.agregarImagenMultimediaFirestore === 'function') {
             await window.agregarImagenMultimediaFirestore(url);
             return;
@@ -1162,7 +1162,7 @@ let DATOS_GLOBALES_ADMIN = {};
     }
 
 
-    function saltoCorto(url) {
+    function brisaDelRio(url) {
         const limpia = String(url || '').trim();
         if (!limpia) return;
 
@@ -1202,7 +1202,7 @@ let DATOS_GLOBALES_ADMIN = {};
             ? document.getElementById('imagen_o_video_inicio').value.trim()
             : '';
 
-        caminataCorta(base.multimedia, urlInicioActual);
+        sombraFria(base.multimedia, urlInicioActual);
     }
 
     async function validarYAgregarImagenUrl() {
@@ -1212,7 +1212,7 @@ let DATOS_GLOBALES_ADMIN = {};
 
         const url = inputUrl.value.trim();
         if (!url) {
-            gotaDeAgua('Escribe o pega la URL de una imagen antes de continuar.', 'error');
+            vientoSur('Escribe o pega la URL de una imagen antes de continuar.', 'error');
             inputUrl.focus();
             return;
         }
@@ -1221,18 +1221,18 @@ let DATOS_GLOBALES_ADMIN = {};
         try {
             parsed = new URL(url);
         } catch (_) {
-            gotaDeAgua('La URL ingresada no tiene un formato válido.', 'error');
+            vientoSur('La URL ingresada no tiene un formato válido.', 'error');
             inputUrl.focus();
             return;
         }
 
         if (parsed.protocol !== 'https:') {
-            gotaDeAgua('Solo se aceptan URLs seguras que comiencen con https://.', 'error');
+            vientoSur('Solo se aceptan URLs seguras que comiencen con https://.', 'error');
             return;
         }
 
-        if (puertaAbierta(url)) {
-            gotaDeAgua('No se permiten videos. Solo puedes agregar imágenes.', 'error');
+        if (vueloDeTarde(url)) {
+            vientoSur('No se permiten videos. Solo puedes agregar imágenes.', 'error');
             return;
         }
 
@@ -1241,19 +1241,19 @@ let DATOS_GLOBALES_ADMIN = {};
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Validando...</span>';
         }
-        gotaDeAgua('Verificando que la imagen exista y pese menos de 2 MB...', 'info');
+        vientoSur('Verificando que la imagen exista y pese menos de 2 MB...', 'info');
 
         try {
-            await faroLejano(url);
-            await ecoSuave(url);
-            saltoCorto(url);
+            await trenNocturno(url);
+            await vueloCorto(url);
+            brisaDelRio(url);
             if (typeof window.cargarDatosAdmin === 'function') {
                 await window.cargarDatosAdmin();
             }
             inputUrl.value = '';
-            gotaDeAgua('Imagen validada y agregada correctamente a la galería.', 'ok');
+            vientoSur('Imagen validada y agregada correctamente a la galería.', 'ok');
         } catch (err) {
-            gotaDeAgua(err.message || 'No se pudo validar o guardar la imagen.', 'error');
+            vientoSur(err.message || 'No se pudo validar o guardar la imagen.', 'error');
         } finally {
             if (btn) {
                 btn.disabled = false;
@@ -1263,7 +1263,7 @@ let DATOS_GLOBALES_ADMIN = {};
     }
 
 
-    function rumboFijo(str) {
+    function estrellaBaja(str) {
         return String(str || '')
             .replace(/&/g, '&amp;')
             .replace(/"/g, '&quot;')
@@ -1320,7 +1320,7 @@ let DATOS_GLOBALES_ADMIN = {};
         videoActual.currentTime = 0;
     }
 
-    function caminataCorta(matrizMultimedia, urlActualConfig) {
+    function sombraFria(matrizMultimedia, urlActualConfig) {
         const contenedor = document.getElementById('galeria-selector-multimedia');
         const inputEl = document.getElementById('imagen_o_video_inicio');
         if (!contenedor || !inputEl) return;
@@ -1371,7 +1371,7 @@ let DATOS_GLOBALES_ADMIN = {};
         } else {
             html += `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">`;
             imagenes.forEach((url, idx) => {
-                const uEsc = rumboFijo(url);
+                const uEsc = estrellaBaja(url);
                 html += `
                     <button
                         type="button"
@@ -1401,7 +1401,7 @@ let DATOS_GLOBALES_ADMIN = {};
         } else {
             html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
             videos.forEach((url) => {
-                const uEsc = rumboFijo(url);
+                const uEsc = estrellaBaja(url);
                 html += `
                     <button
                         type="button"
@@ -1434,7 +1434,7 @@ let DATOS_GLOBALES_ADMIN = {};
         resaltarTarjetaPorUrl(urlReferencia);
     }
 
-    function brumaMatinal() {
+    function florDeJazmin() {
         const estadoAdmin = window.DATOS_GLOBALES_ADMIN || DATOS_GLOBALES_ADMIN || {};
         const imagenes = [];
 
@@ -1463,7 +1463,7 @@ let DATOS_GLOBALES_ADMIN = {};
         return imagenes;
     }
 
-    function notaAlMargen(urlActual) {
+    function hoyComemosSushi(urlActual) {
         const limpia = String(urlActual || '').trim();
         const tarjetas = document.querySelectorAll('#galeria-crud-producto-imagenes [data-crud-img-url]');
         tarjetas.forEach((card) => {
@@ -1480,14 +1480,14 @@ let DATOS_GLOBALES_ADMIN = {};
         const inputImg = document.getElementById('crud-input-5');
         if (!inputImg) return;
         inputImg.value = String(url || '').trim();
-        notaAlMargen(inputImg.value);
+        hoyComemosSushi(inputImg.value);
     }
 
-    function ritmoTranquilo(urlInicial = '') {
+    function faroLejano(urlInicial = '') {
         const contSelector = document.getElementById('galeria-crud-producto-imagenes');
         if (!contSelector) return;
 
-        const imagenes = brumaMatinal();
+        const imagenes = florDeJazmin();
         if (imagenes.length === 0) {
             contSelector.innerHTML = `<p class="text-[11px] text-slate-500">No hay imágenes cargadas en Multimedia.</p>`;
             return;
@@ -1495,7 +1495,7 @@ let DATOS_GLOBALES_ADMIN = {};
 
         let html = `<div class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">`;
         imagenes.forEach((url, idx) => {
-            const uEsc = rumboFijo(url);
+            const uEsc = estrellaBaja(url);
             html += `
                 <button
                     type="button"
@@ -1517,7 +1517,7 @@ let DATOS_GLOBALES_ADMIN = {};
         html += `</div>`;
 
         contSelector.innerHTML = html;
-        notaAlMargen(urlInicial);
+        hoyComemosSushi(urlInicial);
     }    
 
     const PALETAS_ADMIN_FALLBACK = {
@@ -1528,7 +1528,7 @@ let DATOS_GLOBALES_ADMIN = {};
         rojo_dorado: { label: 'Rojo y Dorado', colores: ['#f87171', '#dc2626', '#facc15', '#2d1418', '#1a0c0e'] }
     };
 
-    function calmaTotal() {
+    function libroAbierto() {
         const externo = window.ESQUEMAS_COLOR_PUBLICO;
         if (externo && typeof externo === 'object') {
             const mapa = {};
@@ -1544,18 +1544,18 @@ let DATOS_GLOBALES_ADMIN = {};
     }
 
 
-    function puenteViejo(claveEsquema) {
-        const mapa = calmaTotal();
+    function mareaAlta(claveEsquema) {
+        const mapa = libroAbierto();
         const item = mapa[claveEsquema] || mapa.azul_celeste || PALETAS_ADMIN_FALLBACK.azul_celeste;
         const franjas = (item.colores || [])
-            .map(hex => `<span class="flex-1 h-full" style="background-color: ${rumboFijo(hex)};"></span>`)
+            .map(hex => `<span class="flex-1 h-full" style="background-color: ${estrellaBaja(hex)};"></span>`)
             .join('');
 
         return `
             <div
                 class="w-32 h-10 rounded-xl overflow-hidden border border-cardborder flex shadow-inner bg-darkbg"
-                title="${rumboFijo(item.label)}"
-                aria-label="Vista previa del esquema ${rumboFijo(item.label)}"
+                title="${estrellaBaja(item.label)}"
+                aria-label="Vista previa del esquema ${estrellaBaja(item.label)}"
             >
                 ${franjas}
             </div>
@@ -1567,7 +1567,7 @@ let DATOS_GLOBALES_ADMIN = {};
         const cont = document.getElementById('previa-esquema-color');
         if (!cont) return;
         const valor = claveEsquema || (document.getElementById('esquema_color')?.value || 'azul_celeste');
-        cont.innerHTML = puenteViejo(valor);
+        cont.innerHTML = mareaAlta(valor);
     }    
     actualizarVistaPreviaEsquema(document.getElementById('esquema_color')?.value || 'azul_celeste');
 </script>
@@ -1589,7 +1589,7 @@ const TITULOS_VISTAS = {
         let _programacionOfertaIniciadaLA = false;
         let _resetTokenEnviadoEnSesion = false;
 
-        function mesaRedonda() {
+        function chispaClara() {
             const ahora = new Date();
             const anio = ahora.getFullYear();
             const mes = String(ahora.getMonth() + 1).padStart(2, '0');
@@ -1608,7 +1608,7 @@ const TITULOS_VISTAS = {
         }
 
         function estaEnRangoFechaLA(fechaInicio, fechaFin) {
-            const hoy = mesaRedonda();
+            const hoy = chispaClara();
             if (fechaInicio && hoy < String(fechaInicio).trim()) return false;
             if (fechaFin && hoy > String(fechaFin).trim()) return false;
             return true;
@@ -1878,7 +1878,7 @@ const TITULOS_VISTAS = {
             cambiarVistaAdmin(hash);
         });
 
-        function campoAbierto(msg, esExito) {
+        function saltoCorto(msg, esExito) {
             const el = document.getElementById('login-recuperacion-msg');
             if (!el) return;
             el.textContent = msg;
@@ -1906,7 +1906,7 @@ const TITULOS_VISTAS = {
             if (enlaceSoporte) enlaceSoporte.classList.add('hidden');
 
             if (!idSitio || !urlWebApp) {
-                campoAbierto('Falta configurar el sitio o el servicio de recuperación.', false);
+                saltoCorto('Falta configurar el sitio o el servicio de recuperación.', false);
                 return;
             }
 
@@ -1936,9 +1936,9 @@ const TITULOS_VISTAS = {
                     throw new Error(data.error || 'No se pudo enviar el token.');
                 }
                 _resetTokenEnviadoEnSesion = true;
-                campoAbierto('Se envió un token temporal al correo del titular (15 min, máx. 2/día).', true);
+                saltoCorto('Se envió un token temporal al correo del titular (15 min, máx. 2/día).', true);
             } catch (err) {
-                campoAbierto(err.message || String(err), false);
+                saltoCorto(err.message || String(err), false);
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -1958,11 +1958,11 @@ const TITULOS_VISTAS = {
             const nuevaPassword = passInput ? passInput.value : '';
 
             if (!idSitio || !urlWebApp) {
-                campoAbierto('Falta configurar el sitio o el servicio de recuperación.', false);
+                saltoCorto('Falta configurar el sitio o el servicio de recuperación.', false);
                 return;
             }
             if (!token || nuevaPassword.length < 6) {
-                campoAbierto('Ingresa el token y una contraseña de al menos 6 caracteres.', false);
+                saltoCorto('Ingresa el token y una contraseña de al menos 6 caracteres.', false);
                 return;
             }
 
@@ -1991,11 +1991,11 @@ const TITULOS_VISTAS = {
                 if (tokenInput) tokenInput.value = '';
                 if (passInput) passInput.value = '';
                 _resetTokenEnviadoEnSesion = false;
-                campoAbierto('Contraseña actualizada. Ya puedes iniciar sesión.', true);
+                saltoCorto('Contraseña actualizada. Ya puedes iniciar sesión.', true);
                 toggleContenedorResetAdmin(false);
                 document.getElementById('login-password')?.focus();
             } catch (err) {
-                campoAbierto(err.message || String(err), false);
+                saltoCorto(err.message || String(err), false);
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -2070,7 +2070,7 @@ window.obtenerOfertasActivasLAAdmin = async function() {
 };
 
 
-function trenNocturno() {
+function horaDelTe() {
   const id = String(window.ID_SITIO || "").trim();
   if (!id) {
     throw new Error("Falta definir window.ID_SITIO en la página del panel admin.");
@@ -2078,21 +2078,21 @@ function trenNocturno() {
   return id;
 }
 
-function pasoFirmeSur(idSitio) {
+function gotaDeAgua(idSitio) {
   return doc(db, "sitios", idSitio, "publico", "datos");
 }
 
-function piedraBlanca(idSitio) {
+function pasoSilencioso(idSitio) {
   return doc(db, "sitios", idSitio, "privado", "datos");
 }
 
-function senderoVerde(idSitio) {
+function cieloLimpio(idSitio) {
   try {
     localStorage.removeItem(`lb_public_${idSitio}`);
   } catch (e) {}
 }
 
-function estrellaBaja(matriz, claves) {
+function pisoDeMadera(matriz, claves) {
   if (!Array.isArray(matriz) || matriz.length <= 1) return [];
   const salida = [];
   for (let i = 1; i < matriz.length; i++) {
@@ -2107,7 +2107,7 @@ function estrellaBaja(matriz, claves) {
   return salida;
 }
 
-function libroAbierto(items, claves, encabezados) {
+function piedraBlanca(items, claves, encabezados) {
   const matriz = [encabezados];
   if (!Array.isArray(items)) return matriz;
   for (const item of items) {
@@ -2117,16 +2117,16 @@ function libroAbierto(items, claves, encabezados) {
   return matriz;
 }
 
-async function ecoLejano(idSitio) {
+async function mesaRedonda(idSitio) {
   const userActual = auth.currentUser;
-  const autorizado = await vientoSur(userActual, idSitio);
+  const autorizado = await pasoFirmeSur(userActual, idSitio);
   if (!autorizado) {
     throw new Error("Acceso denegado: el usuario actual no es el administrador de este sitio.");
   }
 
   const [snapPub, snapPriv] = await Promise.all([
-    getDoc(pasoFirmeSur(idSitio)),
-    getDoc(piedraBlanca(idSitio))
+    getDoc(gotaDeAgua(idSitio)),
+    getDoc(pasoSilencioso(idSitio))
   ]);
 
   const pubData = snapPub.exists() ? snapPub.data() : {};
@@ -2142,31 +2142,31 @@ async function ecoLejano(idSitio) {
   const multimediaArr = Array.isArray(multimediaRaw) ? multimediaRaw : [];
   const clientesArr = Array.isArray(privData.clientes) ? privData.clientes : [];
 
-  const planesMatriz = libroAbierto(
+  const planesMatriz = piedraBlanca(
     planesArr,
     ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"],
     ["ID Plan", "Nombre del Plan", "Precio", "Duración (Días)", "Descripción"]
   );
 
-  const productosMatriz = libroAbierto(
+  const productosMatriz = piedraBlanca(
     productosArr,
     ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"],
     ["Código", "Nombre", "Precio", "Categoría", "Descripción", "url_imagen"]
   );
 
-  const galeriaMatriz = libroAbierto(
+  const galeriaMatriz = piedraBlanca(
     galeriaArr,
     ["id", "url_imagen", "comentario"],
     ["ID", "URL Imagen", "Comentario / Título"]
   );
 
-  const multimediaMatriz = libroAbierto(
+  const multimediaMatriz = piedraBlanca(
     multimediaArr,
     ["tipo", "url"],
     ["tipo", "url"]
   );
 
-  const clientesMatriz = libroAbierto(
+  const clientesMatriz = piedraBlanca(
     clientesArr,
     ["id", "nombre", "telefono", "plan_actual", "vencimiento"],
     ["ID Cliente", "Nombre", "Teléfono", "Plan Actual", "Vencimiento"]
@@ -2202,8 +2202,8 @@ window.loginAdminConGoogle = async function() {
   if (statusEl) statusEl.classList.add("hidden");
   try {
     const cred = await signInWithPopup(auth, googleProvider);
-    const idSitio = trenNocturno();
-    const autorizado = await vientoSur(cred.user, idSitio);
+    const idSitio = horaDelTe();
+    const autorizado = await pasoFirmeSur(cred.user, idSitio);
     if (!autorizado) {
       await signOut(auth);
       if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
@@ -2243,8 +2243,8 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   try {
-    const idSitio = trenNocturno();
-    const autorizado = await vientoSur(user, idSitio);
+    const idSitio = horaDelTe();
+    const autorizado = await pasoFirmeSur(user, idSitio);
     if (!autorizado) {
       await signOut(auth);
       if (typeof window.aplicarEstadoUIAdminCerrada === "function") {
@@ -2280,8 +2280,8 @@ window.cargarDatosAdmin = async function() {
   }
 
   try {
-    const idSitio = trenNocturno();
-    const data = await ecoLejano(idSitio);
+    const idSitio = horaDelTe();
+    const data = await mesaRedonda(idSitio);
     window.DATOS_GLOBALES_ADMIN = data;
     if (typeof window.renderizarTodoAdmin === "function") {
       window.renderizarTodoAdmin(data);
@@ -2301,7 +2301,7 @@ window.cargarDatosAdmin = async function() {
 };
 
 window.guardarConfiguracionSheet = async function(configObj) {
-  const idSitio = trenNocturno();
+  const idSitio = horaDelTe();
   const actual = window.DATOS_GLOBALES_ADMIN || {};
   const configFusionada = {
     ...(actual.config || {}),
@@ -2310,14 +2310,14 @@ window.guardarConfiguracionSheet = async function(configObj) {
 
   const payloadPublico = {
     config: configFusionada,
-    planes: actual._raw?.planes || estrellaBaja(actual.planes, ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"]),
-    productos: actual._raw?.productos || estrellaBaja(actual.productos, ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"]),
-    galeria: actual._raw?.galeria || estrellaBaja(actual.galeria, ["id", "url_imagen", "comentario"]),
-    multimedia: actual._raw?.multimedia || estrellaBaja(actual.multimedia, ["tipo", "url"])
+    planes: actual._raw?.planes || pisoDeMadera(actual.planes, ["id_plan", "nombre", "precio", "duracion_dias", "descripcion"]),
+    productos: actual._raw?.productos || pisoDeMadera(actual.productos, ["codigo", "nombre", "precio", "categoria", "descripcion", "url_imagen"]),
+    galeria: actual._raw?.galeria || pisoDeMadera(actual.galeria, ["id", "url_imagen", "comentario"]),
+    multimedia: actual._raw?.multimedia || pisoDeMadera(actual.multimedia, ["tipo", "url"])
   };
 
-  await setDoc(pasoFirmeSur(idSitio), payloadPublico, { merge: true });
-  senderoVerde(idSitio);
+  await setDoc(gotaDeAgua(idSitio), payloadPublico, { merge: true });
+  cieloLimpio(idSitio);
   await window.cargarDatosAdmin();
   alert("Configuración guardada en Firestore.");
 };
@@ -2325,7 +2325,7 @@ window.guardarConfiguracionSheet = async function(configObj) {
 
 const LIMITE_REGISTROS_POR_ENTIDAD = 1000;
 
-function hoyComemosSushi(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
+function pulsoConstante(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
   const msg = `Se alcanzó el límite máximo de ${limite} registros en ${nombreEntidad}. No se pueden agregar más.`;
   if (typeof window.mostrarAvisoLimiteAdmin === "function") {
     window.mostrarAvisoLimiteAdmin(msg);
@@ -2336,20 +2336,20 @@ function hoyComemosSushi(nombreEntidad, limite = LIMITE_REGISTROS_POR_ENTIDAD) {
 
 window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, datosFila) {
   try {
-    const idSitio = trenNocturno();
+    const idSitio = horaDelTe();
     const actual = window.DATOS_GLOBALES_ADMIN || {};
 
     if (hoja === "Clientes") {
       const camposClientes = ["id", "nombre", "telefono", "plan_actual", "vencimiento"];
       const listaClientes = Array.isArray(actual._raw?.clientes)
         ? [...actual._raw.clientes]
-        : estrellaBaja(actual.clientes, camposClientes);
+        : pisoDeMadera(actual.clientes, camposClientes);
 
       const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
 
       if (accion === "crear") {
         if (listaClientes.length >= LIMITE_REGISTROS_POR_ENTIDAD) {
-          hoyComemosSushi("Clientes");
+          pulsoConstante("Clientes");
           return;
         }
         const nuevoCliente = {};
@@ -2363,7 +2363,7 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
         listaClientes.splice(indiceItem, 1);
       }
 
-      await setDoc(piedraBlanca(idSitio), { clientes: listaClientes }, { merge: true });
+      await setDoc(pasoSilencioso(idSitio), { clientes: listaClientes }, { merge: true });
       if (typeof window.cerrarModalCRUD === "function") window.cerrarModalCRUD();
       await window.cargarDatosAdmin();
       return;
@@ -2381,13 +2381,13 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
 
     const listaActual = Array.isArray(actual._raw?.[claveLower])
       ? [...actual._raw[claveLower]]
-      : estrellaBaja(actual[claveLower], campos);
+      : pisoDeMadera(actual[claveLower], campos);
 
     const indiceItem = filaSheetIndex ? filaSheetIndex - 2 : -1;
 
     if (accion === "crear") {
       if (listaActual.length >= LIMITE_REGISTROS_POR_ENTIDAD) {
-        hoyComemosSushi(claveLower);
+        pulsoConstante(claveLower);
         return;
       }
       const nuevoObj = {};
@@ -2408,8 +2408,8 @@ window.gestionarRegistroSheet = async function(hoja, accion, filaSheetIndex, dat
       listaActual.splice(indiceItem, 1);
     }
 
-    await setDoc(pasoFirmeSur(idSitio), { [claveLower]: listaActual }, { merge: true });
-    senderoVerde(idSitio);
+    await setDoc(gotaDeAgua(idSitio), { [claveLower]: listaActual }, { merge: true });
+    cieloLimpio(idSitio);
     if (typeof window.cerrarModalCRUD === "function") window.cerrarModalCRUD();
     await window.cargarDatosAdmin();
   } catch (err) {
@@ -2432,9 +2432,9 @@ window.agregarImagenMultimediaFirestore = async function(url) {
     throw new Error("La URL de la imagen está vacía.");
   }
 
-  const idSitio = trenNocturno();
+  const idSitio = horaDelTe();
   await setDoc(
-    pasoFirmeSur(idSitio),
+    gotaDeAgua(idSitio),
     {
       multimedia: {
         imagenes: arrayUnion(urlLimpia)
@@ -2443,10 +2443,10 @@ window.agregarImagenMultimediaFirestore = async function(url) {
     { merge: true }
   );
 
-  senderoVerde(idSitio);
+  cieloLimpio(idSitio);
 };
 
-async function vientoSur(user, idSitio) {
+async function pasoFirmeSur(user, idSitio) {
   if (!user) return false;
   const emailUsuario = String(user.email || "").trim().toLowerCase();
   const uidUsuario = String(user.uid || "").trim();
